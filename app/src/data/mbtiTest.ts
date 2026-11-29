@@ -1,3 +1,5 @@
+import { allPersonalities } from './allPersonalities';
+
 export interface Question {
   id: number;
   question: string;
@@ -533,3 +535,26 @@ export const mbtiResults: Record<string, MBTIResult> = {
 export const calculateMBTI = (answers: string[]): string => {
   return answers.join('');
 };
+
+// ============================================================
+// 与画廊数据同步：
+// 类型名称与匹配榜样统一从 allPersonalities（唯一数据源）派生，
+// 避免测试结果与 MBTI 画廊出现两套不一致的人物 / 命名。
+// nextSteps 与 microHabit 属于策划文案，保留上面各类型的原始定义。
+// ============================================================
+
+for (const [type, result] of Object.entries(mbtiResults)) {
+  const personality = allPersonalities.find((p) => p.type === type);
+  if (!personality) continue;
+
+  // 统一人格类型名称（如「战略家」→ 画廊的「建筑师型」）
+  result.name = personality.name;
+
+  // 匹配榜样改为画廊同款数据，取前 3 位
+  result.women = personality.women.slice(0, 3).map((w) => ({
+    name: w.name,
+    title: w.title,
+    work: w.works?.length ? w.works.join('、') : w.title,
+    insight: w.methodology || w.introduction || '',
+  }));
+}

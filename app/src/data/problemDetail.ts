@@ -176,7 +176,7 @@ export const problemDetails: Record<string, ProblemDetail> = {
       },
       {
         name: "万青",
-        image: "/images/wanqing.jpg",
+        image: "",
         title: "作家",
         methodology: "'附近'的日常勘探——在平凡中发现自我",
         work: "《白马春风》"
@@ -302,7 +302,7 @@ export const problemDetails: Record<string, ProblemDetail> = {
       },
       {
         name: "水湄物语",
-        image: "/images/shuimei.jpg",
+        image: "",
         title: "理财教育专家",
         methodology: "'30岁前的每一天'——从零开始的投资理财",
         work: "《30岁前的每一天》"
@@ -562,21 +562,21 @@ export const problemDetails: Record<string, ProblemDetail> = {
     women: [
       {
         name: "杨绛",
-        image: "/images/yangjiang.jpg",
+        image: "",
         title: "作家、翻译家",
         methodology: "在婚姻中保持独立的精神世界",
         work: "《我们仨》"
       },
       {
         name: "李银河",
-        image: "/images/liyinhe.jpg",
+        image: "",
         title: "社会学家",
         methodology: "'人间采蜜记'——在亲密关系中保持自我成长",
         work: "《人间采蜜记》"
       },
       {
         name: "庆山",
-        image: "/images/qingshan.jpg",
+        image: "",
         title: "作家",
         methodology: "'得未曾有'——在关系中保持内心的独立与完整",
         work: "《得未曾有》"
@@ -691,21 +691,21 @@ export const problemDetails: Record<string, ProblemDetail> = {
     women: [
       {
         name: "杨澜",
-        image: "/images/yanglan.jpg",
+        image: "",
         title: "媒体人",
         methodology: "'一问一世界'——通过深度访谈持续学习",
         work: "《一问一世界》"
       },
       {
         name: "脱不花",
-        image: "/images/tuobuhua.jpg",
+        image: "",
         title: "得到APP联合创始人",
         methodology: "'怎样成为一名高手'——高效学习方法论",
         work: "《沟通的方法》"
       },
       {
         name: "梁文道",
-        image: "/images/liangwendao.jpg",
+        image: "",
         title: "文化评论人",
         methodology: "'八分'——广泛阅读与深度思考的结合",
         work: "《开卷八分钟》"
@@ -826,14 +826,14 @@ export const problemDetails: Record<string, ProblemDetail> = {
     women: [
       {
         name: "乔小刀",
-        image: "/images/qiaoxiaodao.jpg",
+        image: "",
         title: "设计师",
         methodology: "'极简生活'——少即是多的消费哲学",
         work: "《好的生活没那么贵》"
       },
       {
         name: "山下英子",
-        image: "/images/yamashita.jpg",
+        image: "",
         title: "整理专家",
         methodology: "'断舍离'——通过整理物品整理内心",
         work: "《断舍离》"
@@ -957,7 +957,7 @@ export const problemDetails: Record<string, ProblemDetail> = {
     women: [
       {
         name: "张钧甯",
-        image: "/images/zhangjun.jpg",
+        image: "",
         title: "演员",
         methodology: "'跑步'——用运动疗愈身心",
         work: "《跑步圣经》"
@@ -971,7 +971,7 @@ export const problemDetails: Record<string, ProblemDetail> = {
       },
       {
         name: "陈意涵",
-        image: "/images/chenyihan.jpg",
+        image: "",
         title: "演员",
         methodology: "'运动'——用跑步和瑜伽保持身心平衡",
         work: "《运动改变大脑》"
@@ -1088,14 +1088,14 @@ export const problemDetails: Record<string, ProblemDetail> = {
     women: [
       {
         name: "维克多·弗兰克尔",
-        image: "/images/frankl.jpg",
+        image: "",
         title: "心理学家",
         methodology: "'活出生命的意义'——意义疗法创始人",
         work: "《活出生命的意义》"
       },
       {
         name: "伊丽莎白·吉尔伯特",
-        image: "/images/gilbert.jpg",
+        image: "",
         title: "作家",
         methodology: "'一辈子做女孩'——在旅行中寻找自我",
         work: "《一辈子做女孩》"

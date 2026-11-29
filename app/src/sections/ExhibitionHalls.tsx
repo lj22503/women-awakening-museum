@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
 import { exhibitionHalls, type Hall } from '../data/exhibitionHalls';
+import { getImageUrl } from '@/lib/image';
 
 // 人物详情组件（统一详情卡片）
 interface WomanDetailProps {
@@ -38,7 +39,7 @@ function WomanDetail({ woman, onClose }: WomanDetailProps) {
             <div className="w-24 h-24 rounded-full overflow-hidden flex-shrink-0 bg-[#e0ddd5]">
               {woman.image ? (
                 <img
-                  src={`/images/${woman.image.split('/').pop()}`}
+                  src={getImageUrl(woman.image)}
                   alt={woman.name}
                   className="w-full h-full object-cover"
                   onError={(e) => {
@@ -356,7 +357,7 @@ export default function ExhibitionHalls() {
                       <div className={visual.avatarClass}>
                         {woman.image ? (
                           <img
-                            src={`/images/${woman.image.split('/').pop()}`}
+                            src={getImageUrl(woman.image)}
                             alt={woman.name}
                             className="w-full h-full object-cover"
                             onError={(e) => {

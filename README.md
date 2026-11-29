@@ -1,6 +1,6 @@
 # 女性觉醒博物馆 🦋
 
-> 50+ 位女性榜样 × 16 种 MBTI 人格 × 5 大核心展厅
+> 124 位女性榜样 × 16 种 MBTI 人格 × 5 大核心展厅
 
 一个互动式线上博物馆，通过 MBTI 人格类型连接女性榜样的思维方法与认知体系，帮助现代女性找到属于自己的成长路径。
 
@@ -17,7 +17,7 @@
 - 每个问题关联多位女性榜样的解决方案
 
 ### 👥 MBTI 人格画廊
-16 种人格类型 × 3 位女性榜样：
+16 种人格类型，每种 5–12 位女性榜样：
 - **INTJ 建筑师型**: 简·奥斯汀、J.K.罗琳、谷爱凌
 - **INTP 逻辑学家型**: 玛丽·居里、汉娜·阿伦特...
 - 每个人格都有详细的特质分析和行动建议
@@ -77,7 +77,7 @@
 
 ```bash
 # 1. 进入项目目录
-cd projects/female-role-models/app
+cd women-awakening-museum/app
 
 # 2. 安装依赖
 npm install
@@ -104,36 +104,24 @@ npm run preview
 
 ## 📦 部署方案
 
-### 方案 1: Vercel (推荐)
-```bash
-# 安装 Vercel CLI
-npm i -g vercel
+**正式站点**：`https://awakening.mangofolio.com`（Vercel + 自定义域名，仓库 `main` 分支推送后自动部署）。
+根目录下的 `vercel.json` 已配置好构建命令与产物目录（`app/dist`），无需额外设置。
 
-# 部署
+### 方案 1: Vercel（正式 / 推荐）
+推送到 `main` 分支即自动部署。手动部署：
+```bash
+npm i -g vercel
 cd app
 vercel --prod
 ```
 
-### 方案 2: Netlify
-```bash
-# 安装 Netlify CLI
-npm i -g netlify-cli
+### 方案 2: GitHub Pages（备用）
+`.github/workflows/deploy.yml` 会在推送到 `main` 时自动构建并发布到 GitHub Pages。
+访问地址为 `https://<用户名>.github.io/women-awakening-museum/`。
+> 提示：Vite 的 `base` 为 `./`，图片路径统一经 `getImageUrl()` 解析，因此在根域名与子路径下均可正常加载。
 
-# 部署
-cd app
-netlify deploy --prod --dir=dist
-```
-
-### 方案 3: GitHub Pages
-1. 在 GitHub 仓库设置中启用 GitHub Pages
-2. 选择 `main` 分支的 `/app/dist` 文件夹
-3. 访问 `https://lj22503.github.io/one-person-ceo-skills/female-role-models/`
-
-### 方案 4: 任意静态托管
-将 `app/dist/` 目录上传到：
-- Cloudflare Pages
-- Surge.sh
-- 自己的服务器 Nginx/Apache
+### 方案 3: 任意静态托管
+将 `app/dist/` 目录上传到 Netlify、Cloudflare Pages、Surge.sh 或自建 Nginx/Apache 均可。
 
 ---
 
@@ -184,8 +172,9 @@ female-role-models/
 
 | 类型 | 数量 |
 |------|------|
-| 女性榜样 | 50+ 位 |
+| 女性榜样 | 124 位 |
 | MBTI 人格 | 16 种 |
+| 觉醒行动卡 | 100 张 |
 | 问题维度 | 8 个 |
 | 核心展厅 | 5 个 |
 | UI 组件 | 60+ 个 |

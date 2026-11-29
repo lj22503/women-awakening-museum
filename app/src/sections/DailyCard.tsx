@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Quote, Sparkles, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react';
 import { getTodayCard, getRandomCard, dailyCards, type DailyCard } from '@/data/dailyCards';
+import { getImageUrl } from '@/lib/image';
 
 // 头像映射
 const avatarMap: Record<string, string> = {
@@ -93,6 +94,27 @@ const avatarMap: Record<string, string> = {
   "韩江": "/images/hanjiang.jpg",
   "马拉拉": "/images/malala.jpg",
 };
+
+/** 头像组件：图片与首字母占位互斥渲染，避免两者重叠；加载失败自动回退到首字母 */
+function PersonAvatar({ url, name }: { url?: string; name: string }) {
+  const [failed, setFailed] = useState(false);
+  const showImage = Boolean(url) && !failed;
+
+  return (
+    <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-white shadow-lg bg-[#242422] flex items-center justify-center">
+      {showImage ? (
+        <img
+          src={getImageUrl(url)}
+          alt={name}
+          className="w-full h-full object-cover"
+          onError={() => setFailed(true)}
+        />
+      ) : (
+        <span className="text-white font-display text-2xl">{name.charAt(0)}</span>
+      )}
+    </div>
+  );
+}
 
 export function DailyCard() {
   const [currentCard, setCurrentCard] = useState<DailyCard | null>(null);
@@ -195,22 +217,7 @@ export function DailyCard() {
               {/* 人物信息 */}
               <div className="flex items-center gap-4 mb-8">
                 {/* 头像 */}
-                <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-white shadow-lg">
-                  {avatarUrl ? (
-                    <img
-                      src={avatarUrl}
-                      alt={currentCard.name}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        const target = e.target as HTMLImageElement;
-                        target.style.display = 'none';
-                      }}
-                    />
-                  ) : null}
-                  <div className="w-full h-full bg-[#242422] flex items-center justify-center">
-                    <span className="text-white font-display text-2xl">{currentCard.name.charAt(0)}</span>
-                  </div>
-                </div>
+                <PersonAvatar key={currentCard.id} url={avatarUrl} name={currentCard.name} />
                 <div>
                   <h3 className="font-serif text-2xl text-white">{currentCard.name}</h3>
                   <p className="text-sm text-white/50">{currentCard.title}</p>
@@ -267,7 +274,7 @@ export function DailyCard() {
 
         {/* 提示 */}
         <p className="text-center text-white/40 text-sm mt-8">
-          每日更新一位榜样，100+女性智慧等你探索
+          每日更新一位榜样，{dailyCards.length} 张行动卡等你探索
         </p>
       </div>
     </section>

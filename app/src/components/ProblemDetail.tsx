@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { problemDetails, type ProblemDetail } from '@/data/problemDetail';
 import { getAllWomen } from '@/data/allPersonalities';
+import { getImageUrl } from '@/lib/image';
 import { Button } from '@/components/ui/button';
 import { X, ChevronRight, BookOpen, Target, AlertTriangle, Lightbulb, Calendar, Search, Eye, Link2, Brain, Star, User } from 'lucide-react';
 
@@ -358,7 +359,7 @@ export function ProblemDetail({ problemId, isOpen, onClose }: ProblemDetailProps
                     <div className="w-12 h-12 rounded-full bg-[#242422] flex items-center justify-center mb-4 overflow-hidden">
                       {imageSrc && imageSrc !== '/images/default.jpg' ? (
                         <img
-                          src={imageSrc}
+                          src={getImageUrl(imageSrc)}
                           alt={woman.name}
                           className="w-full h-full object-cover"
                           onError={(e) => {

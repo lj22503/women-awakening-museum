@@ -1,8 +1,10 @@
-@import '@fontsource/newsreader/300.css';
-@import '@fontsource/newsreader/400.css';
-@import '@fontsource/inter/400.css';
-@import '@fontsource/inter/500.css';
-@import '@fontsource/bebas-neue/400.css';
+/* 仅引入 latin 子集：站点正文为中文（系统字体渲染），这些西文字体只用于英文/数字，
+   全量子集会额外打入越南语/希腊语/西里尔字母等无用字形，显著增大产物体积 */
+@import '@fontsource/newsreader/latin-300.css';
+@import '@fontsource/newsreader/latin-400.css';
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/bebas-neue/latin-400.css';
 
 @tailwind base;
 @tailwind components;

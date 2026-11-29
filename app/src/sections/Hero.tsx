@@ -3,6 +3,10 @@ import { motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react'; // 修复：移除未使用的 Sparkles (TS6133)
 import { Button } from '@/components/ui/button';
 import { MBTITest } from '@/components/MBTITest';
+import { getAllWomen, allPersonalities } from '@/data/allPersonalities';
+
+const womenCount = getAllWomen().length;
+const typeCount = allPersonalities.length;
 
 export function Hero() {
   const [isTestOpen, setIsTestOpen] = useState(false);
@@ -75,7 +79,7 @@ export function Hero() {
             transition={{ duration: 0.6, delay: 0.6, ease: [0.165, 0.84, 0.44, 1] }}
             className="text-lg text-secondary mt-4 max-w-2xl mx-auto leading-relaxed"
           >
-            100+女性榜样 · 16种人格类型 · 可执行的方法论
+            {womenCount}位女性榜样 · {typeCount}种人格类型 · 可执行的方法论
             <br />
             找到与你共鸣的觉醒之路
           </motion.p>

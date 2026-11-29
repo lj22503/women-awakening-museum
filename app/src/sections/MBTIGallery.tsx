@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { allPersonalities } from '@/data/allPersonalities';
+import { getImageUrl } from '@/lib/image';
 import { ChevronLeft, ChevronRight, X, Sparkles, BookOpen, Target, Lightbulb, MessageCircle, Copy, Check } from 'lucide-react';
 import {
   AlertDialog,
@@ -54,11 +55,11 @@ const womanAvatars: Record<string, string> = {
   "cuicui": "/images/cuicui.jpg",
   "liangning": "/images/liangning.jpg",
   "liyino": "/images/liyino.jpg",
-  "susancain": "/images/susancain.jpg",
+  "susancain": "",
   // personalities-additional 系列人物（未来扩展用）
-  "yang-lan": "/images/yang-lan.jpg",
-  "miley-cyrus": "/images/miley-cyrus.jpg",
-  "marissa-mayer": "/images/marissa-mayer.jpg",
+  "yang-lan": "",
+  "miley-cyrus": "",
+  "marissa-mayer": "",
   "michelle-obama": "/images/michelleobama.jpg",
   "malala": "/images/malala.jpg",
   "greta-thunberg": "/images/gretathunberg.jpg",
@@ -69,10 +70,10 @@ const womanAvatars: Record<string, string> = {
   "rebecca-solnit": "/images/rebeccasolnit.jpg",
   "roxane-gay": "/images/roxanegay.jpg",
   "sally-rooney": "/images/sallyrooney.jpg",
-  "judith-butler": "/images/judith-butler.jpg",
+  "judith-butler": "",
   "tara-westover": "/images/tarawestover.jpg",
-  "isabella-bird": "/images/isabella-bird.jpg",
-  "katherine-johnson": "/images/katherine-johnson.jpg",
+  "isabella-bird": "",
+  "katherine-johnson": "",
   "monacha-labbi": "/images/monachalabi.jpg",
   "ursula-le-guin": "/images/ursula-leguin.jpg",
   "neri-oxman": "/images/nerioxman.jpg",
@@ -299,7 +300,7 @@ export function MBTIGallery() {
                         <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-lg mb-4">
                           {avatarUrl ? (
                             <img
-                              src={avatarUrl}
+                              src={getImageUrl(avatarUrl)}
                               alt={woman.name}
                               className="w-full h-full object-cover"
                               onError={(e) => {
@@ -457,7 +458,7 @@ export function MBTIGallery() {
                     <div className="w-32 h-32 rounded-2xl overflow-hidden flex-shrink-0">
                       {womanAvatars[selectedWoman.id] ? (
                         <img
-                          src={womanAvatars[selectedWoman.id]}
+                          src={getImageUrl(womanAvatars[selectedWoman.id])}
                           alt={selectedWoman.name}
                           className="w-full h-full object-cover"
                           onError={(e) => {

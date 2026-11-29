@@ -62,7 +62,7 @@ export const exhibitionHalls: Hall[] = [
         work: "《安静：内向性格的竞争力》",
         methodology: "重新定义内向，将内向从缺陷转化为独特的优势，为内向女性提供自我接纳的框架。",
         quote: "内向不是缺陷，是你独特的优势。",
-        image: "/images/susancain.jpg"
+        image: ""
       }
     ]
   },
@@ -72,7 +72,7 @@ export const exhibitionHalls: Hall[] = [
     subtitle: "跨界融合创新的开拓者",
     description: "她们打破学科边界，将艺术与科技、哲学与商业、传统与现代融为一体，创造出全新的可能性。她们证明，女性的创造力不受任何领域限制。",
     visualStyle: "拼贴感、跨界元素",
-    image: "/images/hall-boundary.jpg",
+    image: "",
     women: [
       {
         name: "李飞飞",
@@ -122,7 +122,7 @@ export const exhibitionHalls: Hall[] = [
     subtitle: "用文字重塑叙事的作家",
     description: "她们用敏锐的洞察力剖析社会文化，用文字挑战既定的叙事框架。从女性主义到身体政治，从阶级到种族，她们为被忽视的声音提供了表达的空间。",
     visualStyle: "文字质感、留白艺术",
-    image: "/images/hall-culture.jpg",
+    image: "",
     women: [
       {
         name: "Roxane Gay",
@@ -172,7 +172,7 @@ export const exhibitionHalls: Hall[] = [
     subtitle: "用生命书写勇气的实践者",
     description: "她们用行动证明，改变是可能的。无论是逃离原生家庭、突破身体极限，还是为正义发声，她们的故事激励着每一个想要改变的人。",
     visualStyle: "故事感、时间轴",
-    image: "/images/hall-action.jpg",
+    image: "",
     women: [
       {
         name: "梅耶·马斯克",
@@ -254,7 +254,7 @@ export const exhibitionHalls: Hall[] = [
         work: "心理学内容",
         methodology: "用MBTI帮助年轻人了解自己，是觉醒的第一步。",
         quote: "了解自己，是觉醒的第一步。",
-        image: "/images/sherry.jpg"
+        image: ""
       },
       {
         name: "Lizzo",

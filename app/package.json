@@ -3,7 +3,7 @@
   "private": false,
   "version": "1.0.0",
   "type": "module",
-  "homepage": "https://lj22503.github.io/women-awakening-museum",
+  "homepage": "https://awakening.mangofolio.com",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
