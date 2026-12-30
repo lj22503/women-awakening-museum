@@ -435,7 +435,7 @@ function archivePioneerToFlagship(entry: ArchivePioneer): FigureProfile {
     nameEn,
     signature: `${sigSeed.slice(0, 12)}.`,
     mbti: entry.mbti,
-    temperament: entry.temperament,
+    temperament: safeTemperament,
     era: eraText || '',
     wordmark: entry.mbti,
     fieldZh,
