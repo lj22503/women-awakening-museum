@@ -33,8 +33,8 @@ import {
   loadFilteredArchivePioneers,
   type ArchivePioneer,
 } from './lib/archiveLoader';
+import InfiniteGalleryCorridor from './components/InfiniteGalleryCorridor';
 import './App.css';
-
 type SceneId = 'hero' | 'wall' | 'salon' | 'gallery' | 'gifts';
 type Lang = 'zh' | 'en';
 type HallTabId = 0 | 1 | 2 | 3 | 4;
@@ -2016,6 +2016,11 @@ export default function App() {
                   );
                 })}
               </div>
+              <InfiniteGalleryCorridor
+                pioneers={fullArchive}
+                lang={lang}
+                onSelectPioneer={(entry) => setSelectedArchiveEntry(entry)}
+              />
 
               {/* Full Browsable Pioneer Archive */}
               <div className="archive-section" id="pioneer-archive">
