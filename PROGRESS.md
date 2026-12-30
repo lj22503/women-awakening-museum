@@ -24,3 +24,4 @@
 - `Footer.tsx` 的 `mailto` 与显示文字由 `lj22503@gmail.com` 改为 `lj22503@qq.com`；新增独立静态 `app/public/contact/index.html`（沿用法律页深色 + 香槟金风格，写明运营者燃冰、邮箱、微信 `lj22503`、GitHub 仓库与公益免费口径）；`sitemap.xml` 3→4 URL。
 - README「部署方案」改为以线上 GitHub Pages + 自定义域名为正式通道，Vercel 标为历史/备用配置（与线上 `Server: GitHub.com` 一致）。
 - `npm run build` 通过（1m38s）；`vite preview` 6 路径全 200，联系页命中邮箱、运营者、微信与 canonical；`app/dist/assets` 打包后仅含 `mailto:lj22503@qq.com`。neat-freak 落地版报告见 `.neat-freak/reports/women-awakening-museum-2026-12-30-contact-fix.md`。
+- 已 push origin main（commit `cf08b58`），GitHub Pages 工作流 `52672136278` success；线上 `/contact/`、`/sitemap.xml` 200；同一规则模块复查 **14→36 分、2/14→5/14、`fixed=[legal, crawl, contact]`、`added=[]`**。终态 neat-freak 见 `.neat-freak/reports/women-awakening-museum-2026-12-30-contact-final.md`。
