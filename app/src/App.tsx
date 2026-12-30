@@ -400,6 +400,70 @@ function pickRandomThree(items: FigureProfile[], excludeIds: string[] = []): Fig
   return [...source].sort(() => Math.random() - 0.5).slice(0, 3);
 }
 
+const TEMPERAMENT_COLORS: Record<'NT' | 'NF' | 'SJ' | 'SP', QuestionColor> = {
+  NT: 'cobalt',
+  NF: 'plum',
+  SJ: 'emerald',
+  SP: 'amber',
+};
+
+const TEMPERAMENT_LABELS: Record<'NT' | 'NF' | 'SJ' | 'SP', { zh: string; en: string }> = {
+  NT: { zh: '理性分析者', en: 'Analyst' },
+  NF: { zh: '理想外交家', en: 'Diplomat' },
+  SJ: { zh: '稳健守护者', en: 'Sentinel' },
+  SP: { zh: '行动探索者', en: 'Explorer' },
+};
+
+function archivePioneerToFlagship(entry: ArchivePioneer): FigureProfile {
+  const nameZh = entry.name.trim();
+  const nameEn = (entry.nameEn || entry.name).trim();
+  const tempLabel = TEMPERAMENT_LABELS[entry.temperament];
+  const color = TEMPERAMENT_COLORS[entry.temperament] || 'slate';
+  const fieldZh = entry.field?.trim() || `${entry.mbti} ${tempLabel.zh}`;
+  const fieldEn = entry.field?.trim() || `${entry.mbti} ${tempLabel.en}`;
+  const bioZh = entry.bio?.trim() || entry.works?.trim() || fieldZh;
+  const bioEn = entry.bio?.trim() || entry.works?.trim() || fieldEn;
+  const worksText = entry.works?.trim();
+  const eraText = entry.era?.trim();
+  const sigSeed = nameEn.split(/[\s·•]+/)[0].toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '') || 'pioneer';
+
+  return {
+    id: entry.id,
+    nameZh,
+    nameEn,
+    signature: `${sigSeed.slice(0, 12)}.`,
+    mbti: entry.mbti,
+    temperament: entry.temperament,
+    era: eraText || '',
+    wordmark: entry.mbti,
+    fieldZh,
+    fieldEn,
+    bioZh,
+    bioEn,
+    monogram: nameZh.charAt(0) || nameEn.charAt(0).toUpperCase() || '她',
+    color,
+    portraitUrl: '',
+    chaptersZh: [
+      bioZh,
+      `${entry.mbti}（${entry.temperament} · ${tempLabel.zh}）视角下的 ${fieldZh} 档案。`,
+      worksText
+        ? `可参考她在「${fieldZh}」中的代表实践：${worksText}。`
+        : `从她所在的领域（${fieldZh}${eraText ? ` · ${eraText}` : ''}）出发，把问题拆解为眼前可核实的一小步。`,
+      worksText || `${fieldZh}相关实践（馆藏名录暂未单列作品条目）`,
+      `${eraText ? `${eraText} · ` : ''}${fieldZh}。${bioZh}`,
+    ],
+    chaptersEn: [
+      bioEn,
+      `${entry.mbti} (${entry.temperament} · ${tempLabel.en}) archive note in ${fieldEn}.`,
+      worksText
+        ? `Reference work in ${fieldEn}: ${worksText}.`
+        : `Anchored in ${fieldEn}${eraText ? ` (${eraText})` : ''}, start with one concrete step you can test today.`,
+      worksText || `Verified ${fieldEn} archive entry (no separate works list recorded).`,
+      `${eraText ? `${eraText} · ` : ''}${fieldEn}. ${bioEn}`,
+    ],
+  };
+}
+
 function buildCuratedCoachReply(
   mode: CoachMode,
   lang: Lang,
@@ -437,12 +501,15 @@ function PortraitImg({ figure, className }: { figure: FigureProfile; className?:
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     setFailed(false);
-  }, [figure.id]);
+  }, [figure.id, figure.portraitUrl]);
 
   const isLightField = figure.color === 'linen' || figure.color === 'amber';
-  if (failed) {
+  if (!figure.portraitUrl || failed) {
     return (
-      <span className="portrait-fallback-mono" aria-hidden="true">
+      <span
+        className={`portrait-fallback-mono ${isLightField ? 'is-light-mono' : ''}`}
+        aria-hidden="true"
+      >
         {figure.monogram}
       </span>
     );
@@ -465,11 +532,11 @@ function CinemaPortrait({ figure, lang, className }: { figure: FigureProfile; la
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     setFailed(false);
-  }, [figure.id]);
+  }, [figure.id, figure.portraitUrl]);
 
-  if (failed) {
+  if (!figure.portraitUrl || failed) {
     return (
-      <div className="cinema-portrait-monogram" aria-label={figure.nameEn}>
+      <div className={`cinema-portrait-monogram cf-${figure.color}`} aria-label={figure.nameEn}>
         <div className="cinema-portrait-monogram-char">{figure.monogram}</div>
         <div className="cinema-portrait-monogram-name">
           {lang === 'zh' ? figure.nameZh : figure.nameEn}
@@ -492,7 +559,11 @@ function CinemaPortrait({ figure, lang, className }: { figure: FigureProfile; la
 
 function PioneerChipAvatar({ figure }: { figure: FigureProfile }) {
   const [failed, setFailed] = useState(false);
-  if (failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [figure.id, figure.portraitUrl]);
+
+  if (!figure.portraitUrl || failed) {
     return (
       <span className={`pioneer-chip-swatch cf-${figure.color}`}>
         {figure.monogram}
@@ -551,6 +622,7 @@ export default function App() {
   // Scene 03: Solutions & Dialogue Desk
   const [selectedQuestionId, setSelectedQuestionId] = useState<string>(CURATED_QUESTIONS[5].id);
   const [pairOffset, setPairOffset] = useState<number>(0);
+  const [customActiveFigure, setCustomActiveFigure] = useState<FigureProfile | null>(null);
   const [activeSlot, setActiveSlot] = useState<0 | 1>(1);
   const [activeHallTab, setActiveHallTab] = useState<HallTabId>(0);
   const [selectedMbti, setSelectedMbti] = useState<string>('INFJ');
@@ -572,6 +644,8 @@ export default function App() {
   const [archiveQuery, setArchiveQuery] = useState('');
   const [archiveFilter, setArchiveFilter] = useState<TemperamentFilter>('all');
   const [archiveVisibleCount, setArchiveVisibleCount] = useState(ARCHIVE_PAGE_SIZE);
+  const [archiveExpandedAll, setArchiveExpandedAll] = useState(false);
+  const [selectedArchiveEntry, setSelectedArchiveEntry] = useState<ArchivePioneer | null>(null);
 
   // Scene 05: Ticket Preview Modal + BYOK + Souvenirs
   const [ticketFigureId, setTicketFigureId] = useState<string | null>(null);
@@ -629,8 +703,8 @@ export default function App() {
   }, [fullArchive, archiveQuery, archiveFilter]);
 
   const displayedArchive = useMemo(
-    () => filteredArchive.slice(0, archiveVisibleCount),
-    [filteredArchive, archiveVisibleCount]
+    () => (archiveExpandedAll ? filteredArchive : filteredArchive.slice(0, archiveVisibleCount)),
+    [filteredArchive, archiveVisibleCount, archiveExpandedAll]
   );
 
   const allQuestions = useMemo(
@@ -658,20 +732,30 @@ export default function App() {
   );
 
   const deskPair: [FigureProfile, FigureProfile] = useMemo(() => {
+    if (customActiveFigure) {
+      const peer =
+        FLAGSHIP_FIGURES.find(
+          (f) => f.temperament === customActiveFigure.temperament && f.id !== customActiveFigure.id
+        ) || FLAGSHIP_FIGURES[pairOffset % FLAGSHIP_FIGURES.length];
+      return [customActiveFigure, peer];
+    }
     const a = FLAGSHIP_FIGURES[pairOffset % FLAGSHIP_FIGURES.length];
     const b = FLAGSHIP_FIGURES[(pairOffset + 1) % FLAGSHIP_FIGURES.length];
     return [a, b];
-  }, [pairOffset]);
+  }, [customActiveFigure, pairOffset]);
 
   const activeFigure = deskPair[activeSlot];
 
   const ticketFigure = useMemo(() => {
     if (ticketFigureId) {
+      if (customActiveFigure && customActiveFigure.id === ticketFigureId) {
+        return customActiveFigure;
+      }
       const picked = FLAGSHIP_FIGURES.find((f) => f.id === ticketFigureId);
       if (picked) return picked;
     }
     return activeGalleryFigure || activeFigure;
-  }, [ticketFigureId, activeGalleryFigure, activeFigure]);
+  }, [ticketFigureId, customActiveFigure, activeGalleryFigure, activeFigure]);
 
   const ticketPlateIdx = useMemo(
     () => FLAGSHIP_FIGURES.findIndex((f) => f.id === ticketFigure.id),
@@ -709,9 +793,9 @@ export default function App() {
         .map((m) => m.content)
         .slice(-5),
       preferredLang: lang,
-      matchedFigureNames: [ticketFigure.nameZh, ticketFigure.nameEn],
+      matchedFigureNames: [activeFigure.nameZh, activeFigure.nameEn],
     }),
-    [currentMbtiMeta, coachMessages, lang, ticketFigure]
+    [currentMbtiMeta, coachMessages, lang, activeFigure]
   );
 
   const shareMessage = useMemo(
@@ -779,6 +863,7 @@ export default function App() {
   }
 
   function openDeskWithQuestion(q: CuratedQuestion) {
+    setCustomActiveFigure(null);
     setSelectedQuestionId(q.id);
     const figIdx = FLAGSHIP_FIGURES.findIndex((f) => f.id === q.roleModelId);
     if (figIdx >= 0) {
@@ -793,6 +878,7 @@ export default function App() {
   }
 
   function openDeskWithFigure(fig: FigureProfile) {
+    setCustomActiveFigure(null);
     const idx = FLAGSHIP_FIGURES.findIndex((f) => f.id === fig.id);
     setPairOffset(idx >= 0 ? idx : 0);
     setActiveSlot(0);
@@ -806,6 +892,7 @@ export default function App() {
   }
 
   function openDeskFromArchive(entry: ArchivePioneer) {
+    setSelectedArchiveEntry(null);
     const flagshipMatch = FLAGSHIP_FIGURES.find(
       (f) => f.id === entry.id || f.nameZh === entry.name
     );
@@ -813,6 +900,10 @@ export default function App() {
       openDeskWithFigure(flagshipMatch);
       return;
     }
+    const profile = archivePioneerToFlagship(entry);
+    setCustomActiveFigure(profile);
+    setActiveSlot(0);
+    setTicketFigureId(profile.id);
     setSelectedMbti(entry.mbti);
     setActiveHallTab(0);
     setFigureMessages([
@@ -820,8 +911,8 @@ export default function App() {
         role: 'assistant',
         content:
           lang === 'zh'
-            ? `（馆藏名录 · ${entry.name} · ${entry.mbti}）${entry.era ? `${entry.era} · ` : ''}${entry.field ? `${entry.field}。` : ''}${entry.bio}${entry.works ? `\n代表作品：${entry.works}` : ''}`
-            : `(Archive · ${entry.name} · ${entry.mbti}) ${entry.bio}`,
+            ? `（馆藏名录 · ${profile.nameZh} · ${profile.mbti}）${profile.era ? `${profile.era} · ` : ''}${profile.fieldZh}。${profile.bioZh}${entry.works ? `\n代表作品：${entry.works}` : ''}`
+            : `(Archive · ${profile.nameEn} · ${profile.mbti}) ${profile.era ? `${profile.era} · ` : ''}${profile.fieldEn}. ${profile.bioEn}${entry.works ? `\nKey works: ${entry.works}` : ''}`,
       },
     ]);
     setCoachMessages([]);
@@ -836,6 +927,7 @@ export default function App() {
   }
 
   function handleCyclePair() {
+    setCustomActiveFigure(null);
     setPairOffset((prev) => (prev + 2) % FLAGSHIP_FIGURES.length);
     setActiveSlot(0);
     setFigureMessages([]);
@@ -1956,6 +2048,7 @@ export default function App() {
                     onChange={(e) => {
                       setArchiveQuery(e.target.value);
                       setArchiveVisibleCount(ARCHIVE_PAGE_SIZE);
+                      setArchiveExpandedAll(false);
                     }}
                     placeholder={
                       lang === 'zh'
@@ -1974,6 +2067,7 @@ export default function App() {
                         onClick={() => {
                           setArchiveFilter(item.id);
                           setArchiveVisibleCount(ARCHIVE_PAGE_SIZE);
+                          setArchiveExpandedAll(false);
                         }}
                       >
                         {lang === 'zh' ? item.zh : item.en}
@@ -1988,7 +2082,7 @@ export default function App() {
                       key={`${entry.id}-${entry.name}`}
                       type="button"
                       className="archive-card"
-                      onClick={() => openDeskFromArchive(entry)}
+                      onClick={() => setSelectedArchiveEntry(entry)}
                     >
                       <div className="archive-card-top">
                         <span className="archive-card-name">
@@ -2002,21 +2096,49 @@ export default function App() {
                         </div>
                       )}
                       {entry.bio && <p className="archive-card-bio">{entry.bio}</p>}
+                      <span className="archive-card-cta">
+                        {lang === 'zh' ? '查看档案 · 和她对话 →' : 'View profile · Dialogue →'}
+                      </span>
                     </button>
                   ))}
                 </div>
 
-                {displayedArchive.length < filteredArchive.length && (
+                {filteredArchive.length > ARCHIVE_PAGE_SIZE && (
                   <div className="archive-more-wrap">
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      onClick={() => setArchiveVisibleCount((c) => c + ARCHIVE_PAGE_SIZE)}
-                    >
-                      {lang === 'zh'
-                        ? `加载更多（剩余 ${filteredArchive.length - displayedArchive.length} 位）`
-                        : `Load more (${filteredArchive.length - displayedArchive.length} remaining)`}
-                    </button>
+                    {!archiveExpandedAll && displayedArchive.length < filteredArchive.length && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          onClick={() => setArchiveVisibleCount((c) => c + ARCHIVE_PAGE_SIZE)}
+                        >
+                          {lang === 'zh'
+                            ? `加载更多（剩余 ${filteredArchive.length - displayedArchive.length} 位）`
+                            : `Load more (${filteredArchive.length - displayedArchive.length} remaining)`}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => setArchiveExpandedAll(true)}
+                        >
+                          {lang === 'zh'
+                            ? `展开全部 (${filteredArchive.length})`
+                            : `Show all (${filteredArchive.length})`}
+                        </button>
+                      </>
+                    )}
+                    {(archiveExpandedAll || displayedArchive.length >= filteredArchive.length) && (
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        onClick={() => {
+                          setArchiveExpandedAll(false);
+                          setArchiveVisibleCount(ARCHIVE_PAGE_SIZE);
+                        }}
+                      >
+                        {lang === 'zh' ? '收起' : 'Collapse'}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -2606,6 +2728,88 @@ export default function App() {
             </div>
           </div>
         </section>
+      )}
+
+      {/* Modal: Curated Archive Pioneer Detail Sheet */}
+      {selectedArchiveEntry && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedArchiveEntry.name}
+          onClick={() => setSelectedArchiveEntry(null)}
+        >
+          <div className="modal-card archive-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="archive-modal-header">
+              <div>
+                <div className="archive-modal-badges">
+                  <span className="archive-card-mbti">{selectedArchiveEntry.mbti}</span>
+                  <span className="archive-modal-temp">
+                    {selectedArchiveEntry.temperament}{' '}
+                    {lang === 'zh'
+                      ? TEMPERAMENT_LABELS[selectedArchiveEntry.temperament].zh
+                      : TEMPERAMENT_LABELS[selectedArchiveEntry.temperament].en}
+                  </span>
+                </div>
+                <h2 className="archive-modal-title">
+                  {lang === 'zh'
+                    ? selectedArchiveEntry.name
+                    : selectedArchiveEntry.nameEn || selectedArchiveEntry.name}
+                </h2>
+                {selectedArchiveEntry.nameEn &&
+                  selectedArchiveEntry.nameEn !== selectedArchiveEntry.name && (
+                    <div className="archive-modal-subtitle">{selectedArchiveEntry.nameEn}</div>
+                  )}
+              </div>
+              <button
+                type="button"
+                className="archive-modal-close"
+                aria-label={lang === 'zh' ? '关闭详情' : 'Close details'}
+                onClick={() => setSelectedArchiveEntry(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            {(selectedArchiveEntry.era || selectedArchiveEntry.field) && (
+              <div className="archive-modal-meta">
+                {[selectedArchiveEntry.era, selectedArchiveEntry.field].filter(Boolean).join(' · ')}
+              </div>
+            )}
+
+            <p className="archive-modal-body">
+              {selectedArchiveEntry.bio ||
+                selectedArchiveEntry.field ||
+                (lang === 'zh' ? '馆藏已核验人物条目。' : 'Verified museum archive entry.')}
+            </p>
+
+            {selectedArchiveEntry.works && (
+              <div className="archive-modal-works">
+                <div className="archive-modal-works-label">
+                  {lang === 'zh' ? '代表作品 / 主要成就' : 'Key Works / Achievements'}
+                </div>
+                <div className="archive-modal-works-text">{selectedArchiveEntry.works}</div>
+              </div>
+            )}
+
+            <div className="archive-modal-actions">
+              <button
+                type="button"
+                className="btn-crimson"
+                onClick={() => openDeskFromArchive(selectedArchiveEntry)}
+              >
+                {lang === 'zh' ? '进入她的主对话 →' : 'Open her main dialogue →'}
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setSelectedArchiveEntry(null)}
+              >
+                {lang === 'zh' ? '关闭' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Modal: Actual Generated Ticket JPG Preview (WeChat / Mobile Long-Press Gold Standard) */}
