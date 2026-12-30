@@ -34,7 +34,7 @@ export interface SendCoachRequest {
 
 export interface SendCoachResponse {
   reply: string;
-  source: 'byok-gemini' | 'byok-openai' | 'server-docent';
+  source: 'byok-gemini' | 'byok-openai';
   groundedFigures: string[];
 }
 
@@ -237,40 +237,16 @@ async function callOpenAiDirect(
   };
 }
 
-async function callServerDocent(req: SendCoachRequest): Promise<SendCoachResponse> {
-  const response = await fetch('/api/docent', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(req),
-  });
-
-  if (!response.ok) {
-    const errText = await response.text().catch(() => '');
-    throw new Error(`Docent API failed (${response.status}): ${errText.slice(0, 180)}`);
-  }
-
-  const data = (await response.json()) as {
-    reply: string;
-    groundedFigures?: string[];
-  };
-
-  return {
-    reply: data.reply,
-    source: 'server-docent',
-    groundedFigures: data.groundedFigures || [],
-  };
-}
-
 /**
- * Sends a turn to either the visitor's memory-only BYOK provider directly from
- * the browser, or falls back to the museum's `/api/docent` serverless endpoint.
+ * Sends a turn directly from the browser using the visitor's memory-only BYOK key.
+ * Default server-key `/api/docent` calls are intentionally disabled for zero-cost safe launch.
  */
 export async function sendCoachMessage(req: SendCoachRequest): Promise<SendCoachResponse> {
-  if (memoryByokConfig) {
-    if (memoryByokConfig.provider === 'gemini') {
-      return callGeminiDirect(memoryByokConfig, req);
-    }
-    return callOpenAiDirect(memoryByokConfig, req);
+  if (!memoryByokConfig) {
+    throw new Error('BYOK_NOT_ARMED');
   }
-  return callServerDocent(req);
+  if (memoryByokConfig.provider === 'gemini') {
+    return callGeminiDirect(memoryByokConfig, req);
+  }
+  return callOpenAiDirect(memoryByokConfig, req);
 }

@@ -433,22 +433,18 @@ function downloadTypographicSharePoster(opts: {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  // Background warm cream
   ctx.fillStyle = '#F0ECE4';
   ctx.fillRect(0, 0, width, height);
 
-  // Inner editorial paper frame
   ctx.fillStyle = '#FAF8F4';
   ctx.fillRect(58, 58, width - 116, height - 116);
 
-  // Gold double border
   ctx.strokeStyle = '#9E7E43';
   ctx.lineWidth = 3;
   ctx.strokeRect(58, 58, width - 116, height - 116);
   ctx.lineWidth = 1;
   ctx.strokeRect(74, 74, width - 148, height - 148);
 
-  // Header brand mark
   ctx.fillStyle = '#B6261E';
   ctx.font = '700 24px Georgia, serif';
   ctx.fillText('/  EXHIBITION ADMISSION POSTER', 120, 152);
@@ -470,7 +466,6 @@ function downloadTypographicSharePoster(opts: {
     opts.lang === 'zh' ? 304 : 382
   );
 
-  // Divider
   ctx.strokeStyle = 'rgba(30, 27, 24, 0.16)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -478,7 +473,6 @@ function downloadTypographicSharePoster(opts: {
   ctx.lineTo(width - 120, 420);
   ctx.stroke();
 
-  // MBTI Stamp
   ctx.fillStyle = '#1E1B18';
   ctx.fillRect(120, 466, 300, 110);
   ctx.fillStyle = '#D7B87A';
@@ -488,7 +482,6 @@ function downloadTypographicSharePoster(opts: {
   ctx.font = '500 22px "PingFang SC", sans-serif';
   ctx.fillText(opts.archetype, 150, 558);
 
-  // Ticket ID right
   ctx.fillStyle = '#82796E';
   ctx.font = '600 18px sans-serif';
   ctx.fillText('TICKET NO.', width - 330, 502);
@@ -496,7 +489,6 @@ function downloadTypographicSharePoster(opts: {
   ctx.font = '700 28px Georgia, serif';
   ctx.fillText(opts.ticketId, width - 330, 540);
 
-  // Question
   ctx.fillStyle = '#9E7E43';
   ctx.font = '700 22px sans-serif';
   ctx.fillText(opts.lang === 'zh' ? '我带着的问题' : 'MY QUESTION', 120, 672);
@@ -505,7 +497,6 @@ function downloadTypographicSharePoster(opts: {
   ctx.font = '700 52px "Songti SC", "Noto Serif SC", Georgia, serif';
   const afterQ = wrapCanvasText(ctx, `「${opts.question}」`, 120, 746, width - 240, 76);
 
-  // Echo section
   const echoStart = Math.max(afterQ + 46, 940);
   ctx.fillStyle = '#EFE9DD';
   ctx.fillRect(120, echoStart, width - 240, 210);
@@ -523,7 +514,6 @@ function downloadTypographicSharePoster(opts: {
   ctx.font = '500 28px "PingFang SC", sans-serif';
   wrapCanvasText(ctx, opts.echo, 158, echoStart + 104, width - 320, 44);
 
-  // Bottom red seal + URL
   ctx.strokeStyle = '#B6261E';
   ctx.setLineDash([8, 6]);
   ctx.lineWidth = 3;
@@ -561,7 +551,7 @@ function downloadTypographicSharePoster(opts: {
   }, 'image/png');
 }
 
-function buildFallbackCoachReply(
+function buildCuratedCoachReply(
   mode: CoachMode,
   lang: Lang,
   mbtiMeta: MbtiMeta,
@@ -590,8 +580,8 @@ function buildFigureReply(
   const insight = lang === 'zh' ? figure.chaptersZh[tabIdx] : figure.chaptersEn[tabIdx];
   const label = lang === 'zh' ? HALL_TAB_LABELS[tabIdx].zh : HALL_TAB_LABELS[tabIdx].en;
   return lang === 'zh'
-    ? `（馆藏档案视角 · ${name}）关于「${userMsg.slice(0, 32)}」，结合「${label}」切面来看：${insight}。可以先从你手边最具体的一件小事开始练习，而不是等外部条件全部就绪。`
-    : `(Archive lens · ${name}) On "${userMsg.slice(0, 32)}", from her ${label} note: ${insight}. Start with one concrete step within reach today.`;
+    ? `（馆藏精选回应 · ${name}）关于「${userMsg.slice(0, 32)}」，结合「${label}」切面来看：${insight}。可以先从你手边最具体的一件小事开始练习，而不是等外部条件全部就绪。`
+    : `(Curated archive · ${name}) On "${userMsg.slice(0, 32)}", from her ${label} note: ${insight}. Start with one concrete step within reach today.`;
 }
 
 function PortraitImg({ figure, className }: { figure: FigureProfile; className?: string }) {
@@ -979,9 +969,21 @@ export default function App() {
     const historySnapshot = coachMessages.slice(-8);
     setCoachMessages((prev) => [...prev, { role: 'user', content: text }]);
     setCoachDraft('');
-    setIsSendingCoach(true);
     setCoachNotice('');
 
+    // Zero-cost safe launch: curated archive reply unless visitor explicitly arms a memory-only BYOK key.
+    if (!byokStatus.armed) {
+      const curated = buildCuratedCoachReply(coachMode, lang, currentMbtiMeta, activeFigure, text);
+      setCoachMessages((prev) => [...prev, { role: 'assistant', content: curated }]);
+      setCoachNotice(
+        lang === 'zh'
+          ? '馆藏精选回应 · 想开启实时 AI 深度对话？去 05 带走专属 SKILL.md 或填入你自己的 Key（仅存内存）。'
+          : 'Curated archive reflection · For live AI depth, export your SKILL.md or arm your own key (RAM only) in Scene 05.'
+      );
+      return;
+    }
+
+    setIsSendingCoach(true);
     try {
       const res = await sendCoachMessage({
         message: text,
@@ -1000,25 +1002,17 @@ export default function App() {
       });
       setCoachMessages((prev) => [...prev, { role: 'assistant', content: res.reply }]);
       setCoachNotice(
-        res.source === 'server-docent'
-          ? lang === 'zh'
-            ? '已通过服务端 /api/docent 生成回复。'
-            : 'Reply generated via /api/docent.'
-          : lang === 'zh'
-          ? `已通过内存态自带 Key（${res.source}）直连生成回复。`
-          : `Reply generated via memory-only BYOK (${res.source}).`
+        lang === 'zh'
+          ? `已接入你的本地 Key（${res.source === 'byok-gemini' ? 'Gemini' : 'OpenAI 兼容'} · 仅存内存）`
+          : `Connected via your local key (${res.source === 'byok-gemini' ? 'Gemini' : 'OpenAI-compatible'} · RAM only)`
       );
     } catch {
-      const fallback = buildFallbackCoachReply(coachMode, lang, currentMbtiMeta, activeFigure, text);
-      setCoachMessages((prev) => [...prev, { role: 'assistant', content: fallback }]);
+      const curated = buildCuratedCoachReply(coachMode, lang, currentMbtiMeta, activeFigure, text);
+      setCoachMessages((prev) => [...prev, { role: 'assistant', content: curated }]);
       setCoachNotice(
-        byokStatus.armed
-          ? lang === 'zh'
-            ? '自带 Key 直连受网络或 CORS 限制，已切换为馆藏离线引导回复。'
-            : 'BYOK call failed; showing offline museum reflection.'
-          : lang === 'zh'
-          ? '教练模式只倾听提问不替你决定；切顾问模式才给 2–3 个选项与第一步（未配 GEMINI_API_KEY 时使用馆藏回退）。'
-          : 'Coach mode asks first; switch to Advisor for 2–3 concrete options.'
+        lang === 'zh'
+          ? '本地 Key 直连受网络或 CORS 限制，已切换为馆藏精选回应。'
+          : 'Your local key could not reach the endpoint; showing a curated archive reflection.'
       );
     } finally {
       setIsSendingCoach(false);
@@ -1538,8 +1532,8 @@ export default function App() {
                 <div className="dialogue-box-thread">
                   <div className="box-msg is-assistant">
                     {lang === 'zh'
-                      ? `（馆藏档案视角）你好，关于「${activeQuestion.pillZh}」，可参考的方向是：${activeFigure.chaptersZh[activeHallTab]}`
-                      : `(Archive lens) On "${activeQuestion.pillEn}", one grounded angle is: ${activeFigure.chaptersEn[activeHallTab]}`}
+                      ? `（馆藏精选回应）你好，关于「${activeQuestion.pillZh}」，可参考的方向是：${activeFigure.chaptersZh[activeHallTab]}`
+                      : `(Curated archive) On "${activeQuestion.pillEn}", one grounded angle is: ${activeFigure.chaptersEn[activeHallTab]}`}
                   </div>
                   {figureMessages.map((turn, idx) => (
                     <div
@@ -1585,8 +1579,8 @@ export default function App() {
 
                 <div className="box-footnote">
                   {lang === 'zh'
-                    ? '基于已核实馆藏简介视角（不编造原话）。'
-                    : 'Grounded in verified gallery notes (zero fabricated quotes).'}
+                    ? '馆藏精选回应 · 基于已核实人物档案，不编造历史引语。'
+                    : 'Curated archive · Grounded in verified gallery notes, zero fabricated quotes.'}
                 </div>
               </div>
 
@@ -1671,14 +1665,31 @@ export default function App() {
                 </form>
 
                 <div className="box-footnote">
-                  {coachNotice ||
-                    (byokStatus.armed
-                      ? lang === 'zh'
-                        ? `已接入内存态自带 Key（${byokStatus.provider}），直连生成。`
-                        : `BYOK armed (${byokStatus.provider}).`
-                      : lang === 'zh'
-                      ? '教练模式只倾听提问不替你决定；切顾问模式才给 2–3 个选项与第一步。'
-                      : 'Coach mode asks first; Advisor mode offers 2–3 options.')}
+                  {coachNotice || (
+                    byokStatus.armed ? (
+                      lang === 'zh' ? (
+                        `已接入你的本地 Key（${byokStatus.provider} · 仅存内存）`
+                      ) : (
+                        `Connected via your local key (${byokStatus.provider} · RAM only)`
+                      )
+                    ) : (
+                      <>
+                        {lang === 'zh'
+                          ? '馆藏精选回应 · 想开启实时 AI 深度对话？'
+                          : 'Curated archive reflection · For live AI depth, '}
+                        <button
+                          type="button"
+                          className="share-quiet-link"
+                          style={{ padding: 0, fontSize: 11 }}
+                          onClick={() => setScene('gifts')}
+                        >
+                          {lang === 'zh'
+                            ? '去 05 带走专属 SKILL.md 或填入你自己的 Key（仅存内存）'
+                            : 'export SKILL.md or arm your own key (RAM only) in Scene 05'}
+                        </button>
+                      </>
+                    )
+                  )}
                 </div>
               </div>
             </div>
@@ -1783,7 +1794,6 @@ export default function App() {
             </div>
           ) : (
             <div className="cinema-hall-wrap">
-              {/* Above the Fold: 100vh Full-Bleed Solid Color-Field Cinema Poster */}
               <div className={`cinema-poster cf-${activeGalleryFigure.color}`}>
                 <div className="cinema-corner-top">
                   <button
@@ -1850,7 +1860,6 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Below the Fold: Scrolled Cream Museum Dossier Band */}
               <div className="cinema-dossier-band">
                 <div className="cinema-dossier-inner">
                   <div className="dossier-header-row">
@@ -2059,8 +2068,8 @@ export default function App() {
                     >
                       {byokStatus.armed
                         ? lang === 'zh'
-                          ? `自带 Key 已启用（${byokStatus.provider} · 仅存内存）`
-                          : `BYOK armed (${byokStatus.provider} · RAM only)`
+                          ? `已接入你的本地 Key（${byokStatus.provider} · 仅存内存）`
+                          : `Connected via your local key (${byokStatus.provider} · RAM only)`
                         : lang === 'zh'
                         ? '或自带 API Key（仅存内存）'
                         : 'Or bring your own API Key (RAM only)'}
@@ -2317,11 +2326,11 @@ export default function App() {
                 <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
                   {byokStatus.armed
                     ? lang === 'zh'
-                      ? `已启用：${byokStatus.provider} (${byokStatus.model})`
+                      ? `已接入你的本地 Key：${byokStatus.provider} (${byokStatus.model})`
                       : `Armed: ${byokStatus.provider} (${byokStatus.model})`
                     : lang === 'zh'
-                    ? '当前使用默认 /api/docent'
-                    : 'Using default /api/docent'}
+                    ? '当前为馆藏精选回应（无需 Key，不消耗任何额度）'
+                    : 'Curated archive mode (no key required)'}
                 </span>
                 <div style={{ display: 'flex', gap: 8 }}>
                   <button type="button" className="btn-outline" onClick={handleClearByok}>

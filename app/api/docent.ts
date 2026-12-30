@@ -92,10 +92,18 @@ export default async function handler(
     return;
   }
 
+  // Zero-cost safe launch gate: disabled unless explicitly opted in.
+  if (process.env.ENABLE_SERVER_DOCENT !== 'true') {
+    res.status(503).json({
+      error: 'Server docent is disabled for zero-cost public hosting. Use curated archive responses or arm your own memory-only API key in Scene 05.',
+    });
+    return;
+  }
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
     res.status(503).json({
-      error: 'Server docent is not configured yet. Please set GEMINI_API_KEY in Vercel environment variables or use BYOK mode in the browser.',
+      error: 'Server docent is not configured. Use BYOK mode in the browser.',
     });
     return;
   }
