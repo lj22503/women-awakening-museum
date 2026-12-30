@@ -65,6 +65,11 @@ export function Footer() {
           <p className="mt-2 text-xs text-white/50">
             基于 One Person CEO Skills 开源项目构建
           </p>
+          <p className="mt-3 text-xs text-white/50">
+            <a href="./terms/" className="hover:text-white transition-colors">用户协议</a>
+            <span className="mx-2">·</span>
+            <a href="./privacy/" className="hover:text-white transition-colors">隐私政策</a>
+          </p>
         </div>
       </div>
     </motion.footer>

@@ -4,4 +4,12 @@
     <loc>https://awakening.mangofolio.com/</loc>
     <changefreq>monthly</changefreq>
   </url>
+  <url>
+    <loc>https://awakening.mangofolio.com/terms/</loc>
+    <changefreq>yearly</changefreq>
+  </url>
+  <url>
+    <loc>https://awakening.mangofolio.com/privacy/</loc>
+    <changefreq>yearly</changefreq>
+  </url>
 </urlset>

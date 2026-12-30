@@ -8,3 +8,11 @@
 - 验证：`npm run build`（`tsc -b && vite build`）通过；本地预览 `/`、`/robots.txt`、`/sitemap.xml` 均 200。旧 `app/dist` 因沙箱批量删除守卫移至临时区，未影响仓库。
 - 2026-12-30 用户确认部署：本地 commit `da73433` 已 push origin main，GitHub Pages 工作流 `52664879421` success；线上 `/robots.txt` 与 `/sitemap.xml` 均 200；同一规则模块复查 **14→21 分、2/14→3/14，`fixed=[crawl]`、`added=[]`**（首次复查遇 CDN 缓存延迟，二次通过）。终态 neat-freak 见 `.neat-freak/reports/women-awakening-museum-2026-12-30-crawl-final.md`。
 - 本轮排除/闸门记录见 `data/site-patrol/2026-12-30-women-awakening-museum.md`（indie-ai-kit 侧）与 `.neat-freak/reports/women-awakening-museum-2026-12-30-crawl-fix.md`。
+
+## 2026-12-30 · 下一项 P0 `legal`（已本地闭环，待确认部署）
+
+- 用户确认运营主体「燃冰」、邮箱 `lj22503@qq.com`，不换项目继续推进。
+- 新增 `app/public/terms/index.html` 与 `app/public/privacy/index.html`（沿用 DESIGN.md 深色 + 香槟金体系，内联样式独立成页）；`Footer.tsx` 补「用户协议 · 隐私政策」入口；`sitemap.xml` 1→3 URL。
+- 内容按本站事实写：公益免费、无账号与收款、localStorage 两项键名（`daily-checkin`、`mbtiType`）、当前 GitHub Pages 托管、Vercel Analytics 仅按域名条件预留且线上未生效；MIT 开源与 GitHub 仓库链接。
+- `npm run build` 与本地预览 5 路径全 200，两页命中运营者与邮箱；neat-freak 落地版报告已写；本地 commit 待提交，**未 push、未部署**。
+- 页脚既有 `lj22503@gmail.com` 与 README 的 Vercel 部署说明未代改，分别留待 `contact` 与平台/DNS 确认。
