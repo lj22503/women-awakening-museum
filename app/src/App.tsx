@@ -26,7 +26,8 @@ import {
   buildBarcodeBars,
   buildTicketNumber,
   getTicketDateInfo,
-  renderExhibitionTicketBlob,
+  renderExhibitionTicket,
+  type RenderedExhibitionTicket,
 } from './lib/exhibitionTicket';
 import {
   loadFilteredArchivePioneers,
@@ -572,9 +573,12 @@ export default function App() {
   const [archiveFilter, setArchiveFilter] = useState<TemperamentFilter>('all');
   const [archiveVisibleCount, setArchiveVisibleCount] = useState(ARCHIVE_PAGE_SIZE);
 
-  // Scene 05
+  // Scene 05: Ticket Preview Modal + BYOK + Souvenirs
   const [ticketFigureId, setTicketFigureId] = useState<string | null>(null);
   const [isGeneratingTicket, setIsGeneratingTicket] = useState(false);
+  const [ticketModalOpen, setTicketModalOpen] = useState(false);
+  const [ticketResult, setTicketResult] = useState<RenderedExhibitionTicket | null>(null);
+  const [ticketError, setTicketError] = useState('');
   const [byokStatus, setByokStatus] = useState<ByokStatus>(() => getByokStatus());
   const [byokProvider, setByokProvider] = useState<ByokProvider>('gemini');
   const [byokKeyInput, setByokKeyInput] = useState('');
@@ -597,8 +601,8 @@ export default function App() {
   const canNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
-  // Full Archive dynamically loaded from repo `app/src/data/personalities*.ts`
-  // Strictly filters out removed male/fictional entries & deduplicates by name
+  // Full Archive explicitly loaded from ALL `app/src/data/personalities*.ts` & `allPersonalities.ts`
+  // Descends into `women[]`, filters out removed male/fictional entries & deduplicates by name
   const fullArchive = useMemo<ArchivePioneer[]>(() => {
     const seeds: ArchivePioneer[] = FLAGSHIP_FIGURES.map((f) => ({
       id: f.id,
@@ -1093,47 +1097,52 @@ export default function App() {
     };
   }
 
-  async function handleDownloadExhibitionTicket() {
-    if (isGeneratingTicket) return;
-    setIsGeneratingTicket(true);
+  async function handleOpenTicketModal() {
+    setTicketModalOpen(true);
+    setTicketError('');
     setPosterNotice('');
+    setTicketResult(null);
+    setIsGeneratingTicket(true);
     try {
-      const { blob, usedPortrait } = await renderExhibitionTicketBlob(getTicketRenderPayload());
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `awakening-ticket-${ticketFigure.id}-${currentMbtiMeta.code.toLowerCase()}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+      const rendered = await renderExhibitionTicket(getTicketRenderPayload());
+      setTicketResult(rendered);
       setPosterNotice(
-        usedPortrait
+        rendered.usedPortrait
           ? lang === 'zh'
-            ? '✓ 已保存高清展览票根（PNG），含主画面与条形码，可直接发小红书 / 朋友圈。'
-            : '✓ Exhibition ticket PNG saved with portrait & barcode — ready for social feeds.'
+            ? '✓ 已生成高清 JPG 展览票根（含真实先驱肖像），长按图片可保存或直接发给微信朋友。'
+            : '✓ High-res JPG ticket generated with real portrait — press & hold to save or share.'
           : lang === 'zh'
-          ? '✓ 已保存高清展览票根（PNG，色域字体艺术版，因浏览器跨域限制自动切换）。'
-          : '✓ Exhibition ticket PNG saved (typographic color-field edition due to image CORS).'
+          ? '✓ 已生成高清 JPG 展览票根（色域艺术版），长按图片可保存或直接发给微信朋友。'
+          : '✓ High-res JPG ticket generated (color-field edition) — press & hold to save or share.'
       );
     } catch {
-      setPosterNotice(
+      setTicketError(
         lang === 'zh'
-          ? '生成票根失败，请稍后重试或直接截图保存左侧预览票根。'
-          : 'Could not generate PNG; please retry or screenshot the live preview.'
+          ? '生成票根图片失败，请稍后重试，或直接截图左侧票根预览。'
+          : 'Could not generate the ticket image. Please retry or screenshot the preview.'
       );
     } finally {
       setIsGeneratingTicket(false);
     }
   }
 
+  function handleDownloadTicketJpg() {
+    if (!ticketResult) return;
+    const a = document.createElement('a');
+    a.href = ticketResult.dataUrl;
+    a.download = ticketResult.filename || 'awakening-ticket.jpg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
   async function handleNativeShare() {
     if (!canNativeShare) return;
     try {
-      const payload = getTicketRenderPayload();
-      const { blob } = await renderExhibitionTicketBlob(payload);
-      const file = new File([blob], `awakening-ticket-${ticketFigure.id}.png`, {
-        type: 'image/png',
+      const rendered = ticketResult || (await renderExhibitionTicket(getTicketRenderPayload()));
+      if (!ticketResult) setTicketResult(rendered);
+      const file = new File([rendered.blob], rendered.filename || 'awakening-ticket.jpg', {
+        type: 'image/jpeg',
       });
       if (
         typeof navigator.canShare === 'function' &&
@@ -1920,12 +1929,14 @@ export default function App() {
                   <div>
                     <div className="hero-eyebrow">FULL PIONEER ARCHIVE</div>
                     <h2 className="archive-title">
-                      {lang === 'zh' ? '馆藏全部人物名录' : 'Full Pioneer Archive'}
+                      {lang === 'zh'
+                        ? `馆藏全部人物名录 · 共 ${fullArchive.length} 位真实女性先驱`
+                        : `Full Pioneer Archive · ${fullArchive.length} Real Women Pioneers`}
                     </h2>
                     <p className="archive-count">
                       {lang === 'zh'
-                        ? `共 ${fullArchive.length} 位真实女性先驱（已去重并核验名录）`
-                        : `${fullArchive.length} real women pioneers (deduplicated & curated)`}
+                        ? '已完整合并全部馆藏分卷、去重并过滤非真实女性条目'
+                        : 'Merged across all archive shards, deduplicated & curated'}
                       {filteredArchive.length !== fullArchive.length && (
                         <>
                           {lang === 'zh'
@@ -2476,8 +2487,8 @@ export default function App() {
                   </h2>
                   <p className="ticket-studio-desc">
                     {lang === 'zh'
-                      ? '默认跟随你在展厅里刚刚遇见的先驱，也可以在下方自由切换。导出为 720×1240 高清竖版 PNG（含主画面、打孔撕线与条形码），最适合发小红书、朋友圈或 Instagram Story。'
-                      : 'Defaults to the pioneer you just explored, or pick any pioneer below. Exports a crisp 720×1240 vertical PNG with main visual, perforated tear line, and barcode.'}
+                      ? '默认跟随你在展厅里刚刚遇见的先驱，也可以在下方自由切换。点击生成 720×1240 高清竖版 JPG（含真实黑白肖像、打孔撕线与条形码），微信 / 手机端长按图片即可保存到相册或直接作为照片发送给朋友。'
+                      : 'Defaults to the pioneer you just explored, or pick any pioneer below. Generates a crisp 720×1240 vertical JPG with real B&W portrait, perforated tear line, and barcode — press & hold to save to Photos or share natively.'}
                   </p>
                 </div>
 
@@ -2511,15 +2522,15 @@ export default function App() {
                     type="button"
                     className="btn-crimson"
                     disabled={isGeneratingTicket}
-                    onClick={() => void handleDownloadExhibitionTicket()}
+                    onClick={() => void handleOpenTicketModal()}
                   >
                     {isGeneratingTicket
                       ? lang === 'zh'
-                        ? '正在生成票根…'
+                        ? '正在生成票根图…'
                         : 'Generating…'
                       : lang === 'zh'
-                      ? '保存展览票根 (PNG)'
-                      : 'Save Exhibition Ticket (PNG)'}
+                      ? '生成展览票根图'
+                      : 'Generate Ticket Image'}
                   </button>
 
                   {canNativeShare && (
@@ -2597,6 +2608,90 @@ export default function App() {
         </section>
       )}
 
+      {/* Modal: Actual Generated Ticket JPG Preview (WeChat / Mobile Long-Press Gold Standard) */}
+      {ticketModalOpen && (
+        <div
+          className="ticket-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lang === 'zh' ? '展览纪念票根图片预览' : 'Exhibition ticket image preview'}
+          onClick={() => setTicketModalOpen(false)}
+        >
+          <div className="ticket-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="ticket-modal-head">
+              <h2 className="ticket-modal-title">
+                {lang === 'zh' ? '你的展览纪念票根' : 'Your Exhibition Ticket'}
+              </h2>
+              <button
+                type="button"
+                className="ticket-modal-close"
+                onClick={() => setTicketModalOpen(false)}
+              >
+                {lang === 'zh' ? '关闭' : 'Close'}
+              </button>
+            </div>
+
+            {isGeneratingTicket && (
+              <div className="ticket-modal-loading">
+                <span>
+                  {lang === 'zh'
+                    ? '正在合成高清票根与真实黑白肖像…'
+                    : 'Composing high-res JPG ticket & portrait…'}
+                </span>
+              </div>
+            )}
+
+            {!isGeneratingTicket && ticketError && (
+              <div className="ticket-modal-error">{ticketError}</div>
+            )}
+
+            {!isGeneratingTicket && ticketResult && (
+              <>
+                <img
+                  src={ticketResult.dataUrl}
+                  alt={
+                    lang === 'zh'
+                      ? `${ticketFigure.nameZh} 展览纪念票根`
+                      : `${ticketFigure.nameEn} exhibition ticket`
+                  }
+                  className="ticket-preview-img"
+                />
+                <p className="ticket-modal-hint">
+                  {lang === 'zh'
+                    ? '长按上方图片 →「保存到相册」或「直接发送给微信朋友」（以原生照片格式发出）'
+                    : 'Press and hold the image above → Save to Photos or send directly as a native photo'}
+                </p>
+                <div className="ticket-modal-actions">
+                  <button
+                    type="button"
+                    className="btn-crimson"
+                    onClick={handleDownloadTicketJpg}
+                  >
+                    {lang === 'zh' ? '下载 .jpg 图片' : 'Download .jpg'}
+                  </button>
+                  {canNativeShare && (
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      onClick={() => void handleNativeShare()}
+                    >
+                      {lang === 'zh' ? '系统分享' : 'System Share'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => setTicketModalOpen(false)}
+                  >
+                    {lang === 'zh' ? '完成' : 'Done'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Modal: WeChat / Xiaohongshu Share Guidance */}
       {showSocialModal && (
         <div className="modal-backdrop" onClick={() => setShowSocialModal(false)}>
@@ -2606,8 +2701,8 @@ export default function App() {
             </h2>
             <p className="modal-desc">
               {lang === 'zh'
-                ? '保存下方「展览式纪念票根 PNG」并复制文案，打开小红书 / 微信朋友圈直接发图粘贴即可。'
-                : 'Save the exhibition ticket PNG and copy the caption below, then post directly to WeChat or Xiaohongshu.'}
+                ? '点击下方「生成展览票根图」，在弹窗中长按高清 JPG 图片保存到相册或直接发给微信朋友，再粘贴下方文案即可。'
+                : 'Tap "Generate Ticket Image" to open the crisp JPG preview, long-press to save or send natively in WeChat, then paste the caption below.'}
             </p>
             <div className="share-copy-preview">{`${shareMessage}\n${shareUrl}`}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10 }}>
@@ -2618,9 +2713,12 @@ export default function App() {
                 type="button"
                 className="btn-crimson"
                 disabled={isGeneratingTicket}
-                onClick={() => void handleDownloadExhibitionTicket()}
+                onClick={() => {
+                  setShowSocialModal(false);
+                  void handleOpenTicketModal();
+                }}
               >
-                {lang === 'zh' ? '保存展览票根 (PNG)' : 'Save Exhibition Ticket (PNG)'}
+                {lang === 'zh' ? '生成展览票根图' : 'Generate Ticket Image'}
               </button>
               <button type="button" className="btn-outline" onClick={() => setShowSocialModal(false)}>
                 {lang === 'zh' ? '关闭' : 'Close'}
