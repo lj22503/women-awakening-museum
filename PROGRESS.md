@@ -36,3 +36,5 @@
 
 - `app/index.html` `<head>` 补 `<link rel="canonical" href="https://awakening.mangofolio.com/" />`，与 `/terms/`、`/privacy/`、`/contact/` 口径一致。
 - `npm run build` 22.43s 通过，`dist/index.html` 命中 canonical；neat-freak 落地版见 `.neat-freak/reports/women-awakening-museum-2026-12-30-canonical-fix.md`。
+- 已 push origin main（commit `2e39c5a`，同时同步 `fd350be`、`53df5fc` 两份文档 commit），GitHub Pages 工作流 `52673134063` success；线上首页 canonical 命中；同一规则模块复查 **14→50 分、2/14→7/14、`fixed=[legal, crawl, geo, contact, canonical]`、`added=[]`**，今日累计闭环 5 项、P0 清零。终态 neat-freak 见 `.neat-freak/reports/women-awakening-museum-2026-12-30-canonical-final.md`。
+- 剩余 7 项：`spa`（超「不重建整站」边界）、`domain`（DNS/平台层，按「以线上为准」不动）、`refund`/`money-path`/`analytics`/`retention`/`content`（商业、统计与运营口径闸门，等待本人裁定；详见终态 neat-freak 报告第五节）。
