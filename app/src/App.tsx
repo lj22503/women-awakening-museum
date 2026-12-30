@@ -417,8 +417,10 @@ const TEMPERAMENT_LABELS: Record<'NT' | 'NF' | 'SJ' | 'SP', { zh: string; en: st
 function archivePioneerToFlagship(entry: ArchivePioneer): FigureProfile {
   const nameZh = entry.name.trim();
   const nameEn = (entry.nameEn || entry.name).trim();
-  const tempLabel = TEMPERAMENT_LABELS[entry.temperament];
-  const color = TEMPERAMENT_COLORS[entry.temperament] || 'slate';
+  const safeTemperament: FigureProfile['temperament'] =
+    entry.temperament === 'OTHER' ? 'NF' : entry.temperament;
+  const tempLabel = TEMPERAMENT_LABELS[safeTemperament];
+  const color = TEMPERAMENT_COLORS[safeTemperament] || 'slate';
   const fieldZh = entry.field?.trim() || `${entry.mbti} ${tempLabel.zh}`;
   const fieldEn = entry.field?.trim() || `${entry.mbti} ${tempLabel.en}`;
   const bioZh = entry.bio?.trim() || entry.works?.trim() || fieldZh;
@@ -2746,9 +2748,10 @@ export default function App() {
                   <span className="archive-card-mbti">{selectedArchiveEntry.mbti}</span>
                   <span className="archive-modal-temp">
                     {selectedArchiveEntry.temperament}{' '}
-                    {lang === 'zh'
-                      ? TEMPERAMENT_LABELS[selectedArchiveEntry.temperament].zh
-                      : TEMPERAMENT_LABELS[selectedArchiveEntry.temperament].en}
+                     {lang === 'zh'
+                      ? TEMPERAMENT_LABELS[selectedArchiveEntry.temperament === 'OTHER' ? 'NF' : selectedArchiveEntry.temperament].zh
+                      : TEMPERAMENT_LABELS[selectedArchiveEntry.temperament === 'OTHER' ? 'NF' : selectedArchiveEntry.temperament].en}
+
                   </span>
                 </div>
                 <h2 className="archive-modal-title">
