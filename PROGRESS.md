@@ -31,3 +31,8 @@
 - 新增 `app/public/llms.txt`（1452 B，站点定位、运营者燃冰、邮箱 `lj22503@qq.com`、GitHub 仓库与 4 条真实公开页面链接及内容边界）；`app/index.html` `<head>` 增 WebSite JSON-LD（publisher 为 Person「燃冰」）。`robots.txt` 已允许全部爬虫，未改动。
 - JSON-LD 解析通过；`npm run build` 49.20s 通过，`dist/llms.txt` 与 `dist/index.html` 的 `application/ld+json` 均到位；neat-freak 落地版见 `.neat-freak/reports/women-awakening-museum-2026-12-30-geo-fix.md`。
 - 已 push origin main（commit `772d259`），GitHub Pages 工作流 `52672712603` success；线上 `/llms.txt` 200（1452 B）、首页 JSON-LD 命中；同一规则模块复查 **14→43 分、2/14→6/14、`fixed=[legal, crawl, geo, contact]`、`added=[]`**。终态 neat-freak 见 `.neat-freak/reports/women-awakening-museum-2026-12-30-geo-final.md`。
+
+## 2026-12-30 · 下一项 P2 `canonical`
+
+- `app/index.html` `<head>` 补 `<link rel="canonical" href="https://awakening.mangofolio.com/" />`，与 `/terms/`、`/privacy/`、`/contact/` 口径一致。
+- `npm run build` 22.43s 通过，`dist/index.html` 命中 canonical；neat-freak 落地版见 `.neat-freak/reports/women-awakening-museum-2026-12-30-canonical-fix.md`。
