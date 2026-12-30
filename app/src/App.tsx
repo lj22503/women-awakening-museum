@@ -40,9 +40,8 @@ interface FigureProfile {
   bioZh: string;
   bioEn: string;
   monogram: string;
-  color: QuestionColor;
+  color: QuestionColor | 'silver';
   portraitUrl: string;
-  featured?: boolean;
   chaptersZh: [string, string, string, string, string];
   chaptersEn: [string, string, string, string, string];
 }
@@ -57,6 +56,23 @@ interface MbtiMeta {
 
 const FLAGSHIP_FIGURES: FigureProfile[] = [
   {
+    id: 'ruth-bader-ginsburg',
+    nameZh: '鲁斯·巴德·金斯伯格',
+    nameEn: 'Ruth Bader Ginsburg',
+    mbti: 'INTJ',
+    era: '1933–2020',
+    wordmark: 'DISSENT',
+    fieldZh: '法学家与大法官',
+    fieldEn: 'Jurist & Supreme Court Justice',
+    bioZh: '长期推动性别平等判例演进，成为美国最高法院历史上的标志性人物。',
+    bioEn: 'Built landmark legal precedents advancing gender equality before and on the US Supreme Court.',
+    monogram: '金',
+    color: 'plum',
+    portraitUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ruth_Bader_Ginsburg_2016_portrait_cropped.jpg?width=900',
+    chaptersZh: ['按顺序选择能撬动全局的典型案例', '在立场相左时依然保持清晰克制的论证', '即使一时少数，也认真写下未来可用的异议', '把长期变革当作接力而非百米冲刺', '用扎实文本为公平留下可查证的依据'],
+    chaptersEn: ['Sequence strategic cases that shift precedent', 'Keep arguments lucid even across sharp disagreement', 'Write careful dissents that serve future readers', 'Treat institutional change as a steady relay', 'Ground fairness in thorough, verifiable text'],
+  },
+  {
     id: 'marie-curie',
     nameZh: '玛丽·居里',
     nameEn: 'Marie Curie',
@@ -70,7 +86,6 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     monogram: '居',
     color: 'cobalt',
     portraitUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Marie_Curie_c1920.jpg?width=900',
-    featured: true,
     chaptersZh: ['以原始实验数据校准判断，而非追随风声', '将宏大谜题拆解为可重复验证的小步骤', '在资源匮乏里守住长期专注的节律', '用同行评审与公开记录回应偏见', '把成果沉淀为可共享的公共知识'],
     chaptersEn: ['Anchor judgment in primary data, not noise', 'Break vast mysteries into repeatable steps', 'Guard long-horizon focus under scarcity', 'Answer bias with transparent records', 'Turn breakthroughs into shared public knowledge'],
   },
@@ -86,9 +101,8 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     bioZh: '以意识流写作及《一间自己的房间》对女性写作独立空间的讨论闻名。',
     bioEn: 'Renowned for modernist prose and examining women’s need for independent space and income to create.',
     monogram: '伍',
-    color: 'vermilion',
+    color: 'silver',
     portraitUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/George_Charles_Beresford_-_Virginia_Woolf_in_1902_-_Restoration.jpg?width=900',
-    featured: true,
     chaptersZh: ['先捍卫每天不被打扰的独立时间', '承认物质独立是创作自由的地基', '允许思绪先流动，再进行结构编辑', '把敏锐情绪转化为精确的语言工具', '在自我审视之外保留对世界的好奇'],
     chaptersEn: ['Protect uninterrupted daily solitude first', 'Recognize financial room as creative bedrock', 'Let perception flow before editing structure', 'Turn sensitivity into exact language', 'Keep curiosity open beyond self-critique'],
   },
@@ -106,7 +120,6 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     monogram: '屠',
     color: 'emerald',
     portraitUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/D810_4987_Tu_Youyou,_medicine_(22945001843)_(cropped).jpg?width=900',
-    featured: true,
     chaptersZh: ['在旧文献里重新寻找被忽略的线索', '遇到反复失败时首先怀疑提取方法', '把复杂任务拆解为有记录的实验编号', '低调守住事实边界，不急于下结论', '以可验证的疗效作为最终刻度'],
     chaptersEn: ['Re-read overlooked clues in prior archives', 'Question the extraction method after failures', 'Log every iteration into numbered trials', 'Stay candid about uncertainty before concluding', 'Measure work by verifiable real-world impact'],
   },
@@ -124,7 +137,6 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     monogram: '达',
     color: 'charcoal',
     portraitUrl: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Ada_Lovelace_portrait.jpg/713px-Ada_Lovelace_portrait.jpg',
-    featured: true,
     chaptersZh: ['把诗意想象与严格数学证明放在同一张桌面', '追问工具除了算数还能表达哪些结构', '用清晰注释把抽象跃迁写给后来者', '主动寻找能互补思考的长期合作者', '先构建可推演的概念原型再谈宏大蓝图'],
     chaptersEn: ['Pair poetic imagination with formal proof', 'Ask what structures a tool can express', 'Document abstractions clearly for future minds', 'Seek long-term collaborators who sharpen ideas', 'Draft a testable conceptual prototype early'],
   },
@@ -140,9 +152,8 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     bioZh: '首位获得诺贝尔文学奖的非裔美国女性，以厚重的历史叙事见长。',
     bioEn: 'First Black woman to win the Nobel Prize in Literature, celebrated for lyrical historical fiction.',
     monogram: '莫',
-    color: 'plum',
+    color: 'vermilion',
     portraitUrl: 'https://upload.wikimedia.org/wikipedia/commons/b/b0/Toni_Morrison_%283x4_cropped%29.jpg',
-    featured: true,
     chaptersZh: ['去写那本你在书架上还没看到的书', '在日常职责缝隙里建立固定的晨间窗口', '先忠实记录真实经验，再打磨节奏', '善用编辑视野帮他人也帮自己删繁就简', '让作品与公共记忆形成长期对话'],
     chaptersEn: ['Write the book you still cannot find on the shelf', 'Carve a steady morning window amid obligations', 'Record lived texture first, refine cadence later', 'Apply an editor’s discipline to your own drafts', 'Keep your work in dialogue with collective memory'],
   },
@@ -160,7 +171,6 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     monogram: '珍',
     color: 'amber',
     portraitUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Jane_Goodall_2015_(cropped).jpg?width=900',
-    featured: true,
     chaptersZh: ['在急着贴标签之前，先长时间安静观察', '把微小的日常记录积累成可靠证据', '用耐心换取陌生环境的信任', '发现新现象时敢于松动既有教科书假设', '把研究视野转化为面向公众的温和倡导'],
     chaptersEn: ['Observe quietly before rushing to label', 'Compound small daily logs into solid evidence', 'Earn trust in unfamiliar territory with patience', 'Revise textbook assumptions when facts diverge', 'Translate research into steady public stewardship'],
   },
@@ -178,27 +188,8 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     monogram: '霍',
     color: 'slate',
     portraitUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Commodore_Grace_M._Hopper,_USN_(covered).jpg?width=900',
-    featured: true,
     chaptersZh: ['质疑「我们一直都是这么做的」惯性', '把重复手工劳动抽象成可复用工具', '用直观比喻向非技术者讲清复杂概念', '在组织推进里同时兼顾速度与规范', '留心培养比自己更年轻的工程伙伴'],
     chaptersEn: ['Challenge habits kept solely by inertia', 'Abstract repetitive labor into reusable tools', 'Explain technical ideas with concrete metaphors', 'Balance delivery speed with clear standards', 'Invest time mentoring the next wave of builders'],
-  },
-  {
-    id: 'ruth-bader-ginsburg',
-    nameZh: '鲁斯·巴德·金斯伯格',
-    nameEn: 'Ruth Bader Ginsburg',
-    mbti: 'INTJ',
-    era: '1933–2020',
-    wordmark: 'DISSENT',
-    fieldZh: '法学家与大法官',
-    fieldEn: 'Jurist & Supreme Court Justice',
-    bioZh: '长期推动性别平等判例演进，成为美国最高法院历史上的标志性人物。',
-    bioEn: 'Built landmark legal precedents advancing gender equality before and on the US Supreme Court.',
-    monogram: '金',
-    color: 'linen',
-    portraitUrl: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ruth_Bader_Ginsburg_2016_portrait_cropped.jpg?width=900',
-    featured: true,
-    chaptersZh: ['按顺序选择能撬动全局的典型案例', '在立场相左时依然保持清晰克制的论证', '即使一时少数，也认真写下未来可用的异议', '把长期变革当作接力而非百米冲刺', '用扎实文本为公平留下可查证的依据'],
-    chaptersEn: ['Sequence strategic cases that shift precedent', 'Keep arguments lucid even across sharp disagreement', 'Write careful dissents that serve future readers', 'Treat institutional change as a steady relay', 'Ground fairness in thorough, verifiable text'],
   },
 ];
 
@@ -222,56 +213,11 @@ const MBTI_LIST: MbtiMeta[] = [
 ];
 
 const QUIZ_ROUNDS = [
-  {
-    qZh: '周末终于空出一天，你更想怎么恢复精力？',
-    qEn: 'With a free weekend day, how do you recharge first?',
-    aZh: '关掉消息，一个人安静阅读或整理思绪',
-    aEn: 'Mute messages and enjoy quiet solo thinking',
-    bZh: '约信任的人聊聊近况或出门看展',
-    bEn: 'Meet a trusted friend or explore an exhibition',
-    letterA: 'I',
-    letterB: 'E',
-  },
-  {
-    qZh: '面对一个模糊的新机会，你最先关注什么？',
-    qEn: 'Facing an ambiguous opportunity, what catches your eye first?',
-    aZh: '它背后隐藏的长期趋势与新可能',
-    aEn: 'Long-term patterns and new possibilities',
-    bZh: '眼前已经明确的事实、资源与步骤',
-    bEn: 'Concrete facts, resources, and first steps',
-    letterA: 'N',
-    letterB: 'S',
-  },
-  {
-    qZh: '做困难决定时，你更信任哪一把尺子？',
-    qEn: 'For a tough choice, which compass do you trust more?',
-    aZh: '逻辑一致性与可验证的客观标准',
-    aEn: 'Logical consistency and objective criteria',
-    bZh: '我的内在价值感以及对他人的真实影响',
-    bEn: 'Inner values and human impact',
-    letterA: 'T',
-    letterB: 'F',
-  },
-  {
-    qZh: '推进一项重要计划时，哪种节奏让你更安心？',
-    qEn: 'Which pace makes you feel calmer on an important project?',
-    aZh: '提前划出明确里程碑和截止时间',
-    aEn: 'Clear milestones and firm checkpoints',
-    bZh: '保留弹性，边做边根据反馈调整',
-    bEn: 'Flexible room to adapt as feedback arrives',
-    letterA: 'J',
-    letterB: 'P',
-  },
-  {
-    qZh: '此刻走进博物馆，你最想带走哪件礼物？',
-    qEn: 'Stepping inside today, what would you love to take home?',
-    aZh: '一把把困惑拆清楚的冷静视角',
-    aEn: 'A lucid lens to untangle one dilemma',
-    bZh: '一份允许自己慢下来尝试的底气',
-    bEn: 'Permission to test slowly without self-blame',
-    letterA: 'T',
-    letterB: 'F',
-  },
+  { qZh: '周末终于空出一天，你更想怎么恢复精力？', qEn: 'With a free weekend day, how do you recharge first?', aZh: '关掉消息，一个人安静阅读或整理思绪', aEn: 'Mute messages and enjoy quiet solo thinking', bZh: '约信任的人聊聊近况或出门看展', bEn: 'Meet a trusted friend or explore an exhibition', letterA: 'I', letterB: 'E' },
+  { qZh: '面对一个模糊的新机会，你最先关注什么？', qEn: 'Facing an ambiguous opportunity, what catches your eye first?', aZh: '它背后隐藏的长期趋势与新可能', aEn: 'Long-term patterns and new possibilities', bZh: '眼前已经明确的事实、资源与步骤', bEn: 'Concrete facts, resources, and first steps', letterA: 'N', letterB: 'S' },
+  { qZh: '做困难决定时，你更信任哪一把尺子？', qEn: 'For a tough choice, which compass do you trust more?', aZh: '逻辑一致性与可验证的客观标准', aEn: 'Logical consistency and objective criteria', bZh: '我的内在价值感以及对他人的真实影响', bEn: 'Inner values and human impact', letterA: 'T', letterB: 'F' },
+  { qZh: '推进一项重要计划时，哪种节奏让你更安心？', qEn: 'Which pace makes you feel calmer on an important project?', aZh: '提前划出明确里程碑和截止时间', aEn: 'Clear milestones and firm checkpoints', bZh: '保留弹性，边做边根据反馈调整', bEn: 'Flexible room to adapt as feedback arrives', letterA: 'J', letterB: 'P' },
+  { qZh: '此刻走进博物馆，你最想带走哪件礼物？', qEn: 'Stepping inside today, what would you love to take home?', aZh: '一把把困惑拆清楚的冷静视角', aEn: 'A lucid lens to untangle one dilemma', bZh: '一份允许自己慢下来尝试的底气', bEn: 'Permission to test slowly without self-blame', letterA: 'T', letterB: 'F' },
 ];
 
 const DAILY_CARDS = [
@@ -300,7 +246,7 @@ function safeWriteJson(key: string, value: unknown): void {
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore storage errors (private mode / SecurityError).
+    // Ignore storage errors.
   }
 }
 
@@ -328,51 +274,19 @@ function buildFallbackReply(
 ): string {
   const figName = lang === 'zh' ? figure.nameZh : figure.nameEn;
   const figBio = lang === 'zh' ? figure.bioZh : figure.bioEn;
-
   if (mode === 'coach') {
-    if (lang === 'zh') {
-      return [
-        `你提到「${userMessage.slice(0, 40)}${userMessage.length > 40 ? '…' : ''}」，这种犹豫其实很值得被认真对待。`,
-        `从 ${mbtiMeta.code}（${mbtiMeta.archetypeZh}）的视角看，此刻值得留意一个常见盲区：${mbtiMeta.blindSpotZh}`,
-        `参考 ${figName} 的馆藏简介（${figBio}），她并非先消除所有不确定才行动，而是在约束里持续推进自己的核心问题。`,
-        '如果把这件事缩小成一个「这周就能验证、且可撤回」的小动作，你最愿意先试哪一步？',
-      ].join('\n\n');
-    }
-    return [
-      `What you shared ("${userMessage.slice(0, 48)}${userMessage.length > 48 ? '…' : ''}") deserves calm attention.`,
-      `Through the ${mbtiMeta.code} (${mbtiMeta.archetypeEn}) lens, watch for this blind spot: ${mbtiMeta.blindSpotEn}`,
-      `In the gallery context for ${figName}: ${figBio}`,
-      'If you shrank this into one reversible test you could run this week, what would your smallest honest step be?',
-    ].join('\n\n');
+    return lang === 'zh'
+      ? `你提到「${userMessage.slice(0, 40)}${userMessage.length > 40 ? '…' : ''}」，这种犹豫很值得被认真对待。\n\n从 ${mbtiMeta.code}（${mbtiMeta.archetypeZh}）的视角看，此刻值得留意盲区：${mbtiMeta.blindSpotZh}\n\n参考 ${figName} 的馆藏简介（${figBio}），她并非先消除所有不确定才行动，而是在约束里持续推进核心问题。\n\n如果把这件事缩小成一个「这周就能验证、且可撤回」的小动作，你最愿意先试哪一步？`
+      : `What you shared deserves calm attention.\n\nThrough the ${mbtiMeta.code} (${mbtiMeta.archetypeEn}) lens, watch for this blind spot: ${mbtiMeta.blindSpotEn}\n\nGallery context for ${figName}: ${figBio}\n\nIf you shrank this into one reversible test this week, what smallest honest step would you take?`;
   }
-
-  if (lang === 'zh') {
-    return [
-      `基于 ${mbtiMeta.code} 顾问模式，先给你 3 条低摩擦的起步建议：`,
-      '1. **拆解约束**：写下目前让你卡住的 1 个硬条件和 2 个其实可以协商的假设。',
-      `2. **48 小时验证**：借镜 ${figName} 聚焦核心问题的做法，选一件最小可交付动作先拿到真实反馈。`,
-      '3. **保留退路**：把「必须一次选对」改成「设定两周后的复盘点」，到期再决定继续或调整。',
-    ].join('\n');
-  }
-
-  return [
-    `Three low-friction steps in ${mbtiMeta.code} Advisor mode:`,
-    '1. **Separate constraints**: list one hard constraint and two negotiable assumptions.',
-    '2. **Run a 48-hour test**: pick one small concrete action that yields real feedback quickly.',
-    '3. **Schedule a review**: replace "decide forever" with a two-week checkpoint.',
-  ].join('\n');
+  return lang === 'zh'
+    ? `基于 ${mbtiMeta.code} 顾问模式，先给你 3 条低摩擦的起步建议：\n1. **拆解约束**：写下 1 个硬条件和 2 个其实可以协商的假设。\n2. **48 小时验证**：借镜 ${figName} 聚焦核心问题的做法，完成一个最小可验证动作。\n3. **保留退路**：把「一次选对」改成「两周后的复盘点」，到期再决定继续或调整。`
+    : `Three low-friction steps in ${mbtiMeta.code} Advisor mode:\n1. **Separate constraints**: list one hard constraint and two negotiable assumptions.\n2. **Run a 48-hour test**: pick one concrete step that yields real feedback.\n3. **Schedule a review**: replace "decide forever" with a two-week checkpoint.`;
 }
 
-function PortraitImg({
-  figure,
-  className,
-}: {
-  figure: FigureProfile;
-  className?: string;
-}) {
+function PortraitImg({ figure, className }: { figure: FigureProfile; className?: string }) {
   const [failed, setFailed] = useState(false);
   const isLightField = figure.color === 'linen' || figure.color === 'amber';
-
   if (failed) {
     return (
       <span className="portrait-fallback-mono" aria-hidden="true">
@@ -380,7 +294,6 @@ function PortraitImg({
       </span>
     );
   }
-
   return (
     <img
       src={figure.portraitUrl}
@@ -389,8 +302,7 @@ function PortraitImg({
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={
-        className ||
-        `portrait-layer ${isLightField ? 'portrait-blend-light' : 'portrait-blend-dark'}`
+        className || `portrait-layer ${isLightField ? 'portrait-blend-light' : 'portrait-blend-dark'}`
       }
     />
   );
@@ -400,15 +312,18 @@ export default function App() {
   const [scene, setScene] = useState<SceneId>('hero');
   const [lang, setLang] = useState<Lang>('zh');
 
-  // Scene 01: random 3 poster monoliths + 5-round quiz
-  const [heroFigures, setHeroFigures] = useState<FigureProfile[]>(() =>
-    pickRandomThree(FLAGSHIP_FIGURES)
-  );
+  // Default hero mirrors the exact iconic triptych (RBG, Marie Curie, Virginia Woolf)
+  const [heroFigures, setHeroFigures] = useState<FigureProfile[]>(() => [
+    FLAGSHIP_FIGURES[0],
+    FLAGSHIP_FIGURES[1],
+    FLAGSHIP_FIGURES[2],
+  ]);
+  const [heroSeed, setHeroSeed] = useState(1);
   const [showQuiz, setShowQuiz] = useState(false);
   const [quizStep, setQuizStep] = useState(0);
   const [quizLetters, setQuizLetters] = useState<string[]>([]);
 
-  // Scene 02: 24 curated + user questions
+  // Scene 02
   const [customQuestions, setCustomQuestions] = useState<CuratedQuestion[]>(() =>
     safeReadJson<CuratedQuestion[]>(STORAGE_KEY_CUSTOM_QS, [])
   );
@@ -424,7 +339,7 @@ export default function App() {
   const [wallToast, setWallToast] = useState<{ text: string; issueUrl?: string } | null>(null);
   const [exploredQuestion, setExploredQuestion] = useState<string>('三十岁还能重新开始吗');
 
-  // Scene 03: editorial MBTI salon
+  // Scene 03
   const [selectedMbti, setSelectedMbti] = useState<string>('INTJ');
   const [selectedFigureId, setSelectedFigureId] = useState<string>('marie-curie');
   const [isExactMbtiMatch, setIsExactMbtiMatch] = useState<boolean>(true);
@@ -435,12 +350,12 @@ export default function App() {
   const [sourceNotice, setSourceNotice] = useState('');
   const threadEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Scene 04: horizontal gallery strip + full-bleed room
+  // Scene 04
   const stripRef = useRef<HTMLDivElement | null>(null);
   const [activeGalleryFigure, setActiveGalleryFigure] = useState<FigureProfile | null>(null);
   const [wordmarkSeed, setWordmarkSeed] = useState(1);
 
-  // Scene 05: Skill export + memory-only BYOK + fanned cards + share
+  // Scene 05
   const [byokStatus, setByokStatus] = useState<ByokStatus>(() => getByokStatus());
   const [byokProvider, setByokProvider] = useState<ByokProvider>('gemini');
   const [byokKeyInput, setByokKeyInput] = useState('');
@@ -450,10 +365,8 @@ export default function App() {
   const [dailyIndex, setDailyIndex] = useState(0);
   const [shareCopied, setShareCopied] = useState(false);
 
-  const ticketId = useMemo(
-    () => `WAM-${selectedMbti}-2026`,
-    [selectedMbti]
-  );
+  const isDarkNav = scene === 'hero' || (scene === 'gallery' && activeGalleryFigure !== null && activeGalleryFigure.color !== 'linen');
+  const ticketId = useMemo(() => `WAM-${selectedMbti}-2026`, [selectedMbti]);
 
   const allQuestions = useMemo(
     () =>
@@ -508,7 +421,7 @@ export default function App() {
     const timer = window.setTimeout(() => {
       const idx = Math.floor(Math.random() * filteredQuestions.length);
       setSpotlightId(filteredQuestions[idx].id);
-    }, 680);
+    }, 760);
     return () => window.clearTimeout(timer);
   }, [scene, dropSeed, stageFilter, filteredQuestions.length]);
 
@@ -523,6 +436,16 @@ export default function App() {
     setIsExactMbtiMatch(exact);
   }
 
+  function handleShuffleHero() {
+    setHeroFigures((prev) =>
+      pickRandomThree(
+        FLAGSHIP_FIGURES,
+        prev.map((p) => p.id)
+      )
+    );
+    setHeroSeed((s) => s + 1);
+  }
+
   function handleQuizAnswer(letter: string) {
     const next = [...quizLetters, letter];
     if (quizStep < QUIZ_ROUNDS.length - 1) {
@@ -530,8 +453,7 @@ export default function App() {
       setQuizStep(quizStep + 1);
       return;
     }
-    const mbti = `${next[0]}${next[1]}${next[2]}${next[3]}`;
-    handleSelectMbti(mbti);
+    handleSelectMbti(`${next[0]}${next[1]}${next[2]}${next[3]}`);
     setQuizLetters([]);
     setQuizStep(0);
     setShowQuiz(false);
@@ -588,7 +510,6 @@ export default function App() {
     e.preventDefault();
     const cleaned = askText.trim();
     if (!cleaned) return;
-
     const match = findSimilarQuestion(cleaned, allQuestions);
     if (match) {
       const nextCounts = {
@@ -633,11 +554,10 @@ export default function App() {
         text:
           lang === 'zh'
             ? '新问题已落入共鸣墙！点击右侧可将它提交为 GitHub Issue 并入馆藏代码。'
-            : 'Your new question dropped onto the wall! Submit it via GitHub Issue to merge into the repo.',
+            : 'Your new question dropped onto the wall! Submit via GitHub Issue to merge into the repo.',
         issueUrl: buildQuestionIssueUrl(cleaned, askStage, lang),
       });
     }
-
     setAskText('');
     setShowAskModal(false);
   }
@@ -645,7 +565,6 @@ export default function App() {
   async function handleSendMessage(rawText?: string) {
     const text = (rawText ?? draftMsg).trim();
     if (!text || isSending) return;
-
     const historySnapshot = messages.slice(-8);
     setMessages((prev) => [...prev, { role: 'user', content: text }]);
     setDraftMsg('');
@@ -687,7 +606,7 @@ export default function App() {
             ? '当前浏览器直连自带 Key 受网络或 CORS 限制，已切换为馆藏离线引导回复。'
             : 'Direct BYOK call failed (network/CORS); showing grounded offline museum reflection.'
           : lang === 'zh'
-          ? '服务端 /api/docent 尚未配置 GEMINI_API_KEY，当前展示基于馆藏简介的引导回复（可在「馆藏礼物」填入自带 Key）。'
+          ? '服务端 /api/docent 尚未配置 GEMINI_API_KEY，当前展示基于馆藏简介的引导回复（可在「05 领礼」填入自带 Key）。'
           : '/api/docent is awaiting GEMINI_API_KEY; showing a grounded local reflection.'
       );
     } finally {
@@ -758,109 +677,138 @@ export default function App() {
   const activeDailyCard = DAILY_CARDS[dailyIndex % DAILY_CARDS.length];
   const prevDailyCard = DAILY_CARDS[(dailyIndex - 1 + DAILY_CARDS.length) % DAILY_CARDS.length];
   const nextDailyCard = DAILY_CARDS[(dailyIndex + 1) % DAILY_CARDS.length];
-
   const activeGalleryIdx = activeGalleryFigure
     ? FLAGSHIP_FIGURES.findIndex((f) => f.id === activeGalleryFigure.id)
     : -1;
 
   return (
-    <div className="museum-root">
-      <header className="museum-nav">
+    <div className={`museum-root ${scene === 'hero' ? 'is-dark-scene' : ''}`}>
+      {/* Floating Translucent Glass Header */}
+      <header className={`museum-nav ${isDarkNav ? 'is-glass-dark' : 'is-glass-light'}`}>
         <button type="button" className="museum-brand" onClick={() => setScene('hero')}>
-          <span className="museum-brand-mark">女</span>
+          <span className="museum-brand-slash">/</span>
           <span className="museum-brand-text">
             {lang === 'zh' ? '女性觉醒博物馆' : 'Awakening Museum'}
           </span>
         </button>
 
-        <nav className="museum-tabs" aria-label="Museum scenes">
-          {(
-            [
-              ['hero', lang === 'zh' ? '01 序厅' : '01 Entry'],
-              ['wall', lang === 'zh' ? '02 共鸣墙' : '02 Resonance'],
-              ['salon', lang === 'zh' ? '03 对话沙龙' : '03 Salon'],
-              ['gallery', lang === 'zh' ? '04 肖像长廊' : '04 Gallery'],
-              ['gifts', lang === 'zh' ? '05 馆藏礼物' : '05 Gifts'],
-            ] as Array<[SceneId, string]>
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={`museum-tab ${scene === id ? 'is-active' : ''}`}
-              onClick={() => setScene(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
+        <div className="museum-nav-center">
+          <nav className="museum-pill-track" aria-label="Museum scenes">
+            {(
+              [
+                ['hero', lang === 'zh' ? '01 入场' : '01 Entry'],
+                ['wall', lang === 'zh' ? '02 问题墙' : '02 Wall'],
+                ['salon', lang === 'zh' ? '03 解法与对话' : '03 Dialogue'],
+                ['gallery', lang === 'zh' ? '04 肖像长廊' : '04 Gallery'],
+                ['gifts', lang === 'zh' ? '05 领礼' : '05 Gifts'],
+              ] as Array<[SceneId, string]>
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`museum-tab ${scene === id ? 'is-active' : ''}`}
+                onClick={() => setScene(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
 
-        <button
-          type="button"
-          className="lang-toggle"
-          onClick={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
-        >
-          {lang === 'zh' ? '中 / EN' : 'EN / 中'}
-        </button>
+        <div className="museum-nav-right">
+          <button
+            type="button"
+            className="nav-pill-btn"
+            onClick={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
+          >
+            {lang === 'zh' ? '中 / EN' : 'EN / 中'}
+          </button>
+          <button
+            type="button"
+            className="nav-pill-btn"
+            onClick={() => setScene('salon')}
+          >
+            {lang === 'zh' ? '进入展厅 / Coach' : 'Salon / Coach'}
+          </button>
+        </div>
       </header>
 
-      {/* Scene 01: Full-Viewport Monumental Poster Monolith Stage */}
+      {/* Scene 01: Full-Bleed 100vh Triptych + Bottom-Left Editorial Title */}
       {scene === 'hero' && (
-        <section className="hero-stage">
+        <section className="hero-stage scene-animate" key={`hero-${heroSeed}`}>
           <div className="monolith-grid">
-            {heroFigures.map((fig) => (
+            {heroFigures.map((fig, idx) => (
               <button
-                key={fig.id}
+                key={`${fig.id}-${heroSeed}`}
                 type="button"
                 className={`monolith-card cf-${fig.color}`}
+                style={{ animationDelay: `${idx * 110}ms` }}
                 onClick={() => openSalonWithFigure(fig)}
               >
                 <PortraitImg figure={fig} />
-                <div className="monolith-top">
-                  <span>{fig.era}</span>
-                  <span className="monolith-mbti">{fig.mbti}</span>
-                </div>
-                <div className="monolith-body">
-                  <h2 className="monolith-name">{lang === 'zh' ? fig.nameZh : fig.nameEn}</h2>
-                  <div className="monolith-en">{lang === 'zh' ? fig.nameEn : fig.nameZh}</div>
-                  <span className="monolith-cta">
-                    {lang === 'zh' ? '开启她的视角 ↗' : 'Open lens ↗'}
+                <div className="monolith-caption-top">
+                  <span className="monolith-caption-code">
+                    0{idx + 1} · {fig.wordmark}
+                  </span>
+                  <span className="monolith-caption-name">
+                    {lang === 'zh' ? fig.nameZh : fig.nameEn}
                   </span>
                 </div>
               </button>
             ))}
           </div>
 
-          <div className="hero-overlay">
-            <div className="hero-overlay-eyebrow">
-              {lang === 'zh' ? 'WOMEN’S AWAKENING MUSEUM' : 'DIGITAL ARCHIVE · 2026'}
+          <div className="hero-overlay-bottom">
+            <div className="hero-title-block">
+              <div className="hero-eyebrow-row">
+                <span className="hero-eyebrow-line" aria-hidden="true" />
+                <span className="hero-overlay-eyebrow">
+                  {lang === 'zh'
+                    ? 'EXHIBITION NO. 01 · 觉醒 · 表达 · 改变'
+                    : 'EXHIBITION NO. 01 · AWAKEN · VOICE · CHANGE'}
+                </span>
+                <button
+                  type="button"
+                  className="hero-shuffle-pill"
+                  onClick={handleShuffleHero}
+                >
+                  ↻ {lang === 'zh' ? '换一组' : 'Shuffle'}
+                </button>
+              </div>
+              <h1 className="hero-overlay-title">
+                {lang === 'zh' ? (
+                  <>
+                    女性觉醒
+                    <br />
+                    博物馆
+                  </>
+                ) : (
+                  <>
+                    WOMEN’S
+                    <br />
+                    AWAKENING
+                  </>
+                )}
+              </h1>
+              <p className="hero-overlay-subtitle">
+                {lang === 'zh'
+                  ? '你现在的纠结，有人已经走过。'
+                  : 'The doubt you carry today has already been walked through.'}
+              </p>
             </div>
-            <h1 className="hero-overlay-title">
-              {lang === 'zh' ? (
-                <>
-                  女性觉醒
-                  <br />
-                  博物馆
-                </>
-              ) : (
-                <>
-                  WOMEN’S
-                  <br />
-                  AWAKENING
-                </>
-              )}
-            </h1>
-            <p className="hero-overlay-line">
+
+            <div className="hero-right-caption">
               {lang === 'zh'
-                ? '你现在的纠结，有人已经走过。'
-                : 'The doubt you carry today has already been walked through.'}
-            </p>
+                ? '150 位真实女性 · 16 型人格 · 365 日觉醒卡'
+                : '150 Real Women · 16 MBTI · 365 Daily Cards'}
+            </div>
           </div>
 
           <footer className="hero-dock">
+            <button type="button" className="dock-enter-btn" onClick={() => setScene('wall')}>
+              {lang === 'zh' ? '入场' : 'Enter'}
+            </button>
             <div className="hero-dock-links">
-              <button type="button" className="btn-brass" onClick={() => setScene('wall')}>
-                {lang === 'zh' ? '入场 →' : 'Enter →'}
-              </button>
               <button
                 type="button"
                 className="dock-link"
@@ -873,27 +821,10 @@ export default function App() {
                 01 {lang === 'zh' ? '先认识自己' : 'Meet Yourself'}
               </button>
               <button type="button" className="dock-link" onClick={() => setScene('wall')}>
-                02 {lang === 'zh' ? '问题墙' : 'Resonance Wall'}
+                02 {lang === 'zh' ? '问题墙' : 'Problem Wall'}
               </button>
               <button type="button" className="dock-link" onClick={() => setScene('gallery')}>
                 03 {lang === 'zh' ? '肖像长廊' : 'Portrait Gallery'}
-              </button>
-            </div>
-
-            <div className="hero-dock-actions">
-              <button
-                type="button"
-                className="dock-shuffle"
-                onClick={() =>
-                  setHeroFigures((prev) =>
-                    pickRandomThree(
-                      FLAGSHIP_FIGURES,
-                      prev.map((p) => p.id)
-                    )
-                  )
-                }
-              >
-                ↻ {lang === 'zh' ? '换一组' : 'Shuffle'}
               </button>
             </div>
           </footer>
@@ -902,7 +833,7 @@ export default function App() {
 
       {/* Scene 02: Full-viewport 24-pill Resonance Wall */}
       {scene === 'wall' && (
-        <section className="wall-scene">
+        <section className="wall-scene scene-animate" key="scene-wall">
           <div className="wall-watermark" aria-hidden="true">
             {lang === 'zh' ? '共鸣' : 'RESONANCE'}
           </div>
@@ -947,12 +878,7 @@ export default function App() {
             <div className="wall-toast">
               <span>{wallToast.text}</span>
               {wallToast.issueUrl && (
-                <a
-                  href={wallToast.issueUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="wall-toast-link"
-                >
+                <a href={wallToast.issueUrl} target="_blank" rel="noreferrer" className="wall-toast-link">
                   ↗ {lang === 'zh' ? '并入馆藏代码' : 'Merge into repo'}
                 </a>
               )}
@@ -961,7 +887,7 @@ export default function App() {
 
           <div className="peek-zone">
             {spotlightQuestion && (
-              <div className="peek-card">
+              <div className="peek-card" key={spotlightQuestion.id}>
                 <div className="peek-meta">
                   <span className="peek-stage">{spotlightQuestion.stage}</span>
                   <span>
@@ -1017,7 +943,7 @@ export default function App() {
                   style={
                     {
                       '--pill-rot': `${rot}deg`,
-                      animationDelay: `${Math.min(index * 26, 480)}ms`,
+                      animationDelay: isSpot ? '0ms' : `${Math.min(index * 28, 520)}ms`,
                     } as CSSProperties
                   }
                   onClick={() => {
@@ -1030,9 +956,7 @@ export default function App() {
                 >
                   <span>{lang === 'zh' ? q.pillZh : q.pillEn}</span>
                   <span className="wall-pill-count">· {q.resonanceCount}</span>
-                  <span className="wall-pill-arrow" aria-hidden="true">
-                    ↗
-                  </span>
+                  <span className="wall-pill-arrow" aria-hidden="true">↗</span>
                 </button>
               );
             })}
@@ -1040,16 +964,14 @@ export default function App() {
         </section>
       )}
 
-      {/* Scene 03: Editorial MBTI Salon with Real Portrait & Smart MBTI Match */}
+      {/* Scene 03: Editorial MBTI Salon */}
       {scene === 'salon' && (
-        <section className="salon-scene">
+        <section className="salon-scene scene-animate" key="scene-salon">
           <div className="salon-inner">
             <div className="salon-header">
               <div className="salon-title-row">
                 <div>
-                  <div className="hero-eyebrow">
-                    {lang === 'zh' ? 'SCENE 03 · EDITORIAL SALON' : 'SCENE 03 · EDITORIAL SALON'}
-                  </div>
+                  <div className="hero-eyebrow">SCENE 03 · EDITORIAL SALON</div>
                   <h1 className="salon-title">
                     {currentMbtiMeta.code} ·{' '}
                     {lang === 'zh' ? currentMbtiMeta.archetypeZh : currentMbtiMeta.archetypeEn}
@@ -1155,7 +1077,7 @@ export default function App() {
                         {currentMbtiMeta.code} {coachMode === 'coach' ? 'COACH' : 'ADVISOR'}
                       </div>
                       {lang === 'zh'
-                        ? '请写下你此刻的一个困惑，或直接点击下方任意开场提问芯片。对话默认调用 /api/docent；也可以去「05 馆藏礼物」填写仅存于内存的自有 API Key。'
+                        ? '请写下你此刻的一个困惑，或直接点击下方任意开场提问芯片。对话默认调用 /api/docent；也可以去「05 领礼」填写仅存于内存的自有 API Key。'
                         : 'Share a tension you are working through, or pick a starter prompt below. Replies call /api/docent by default, or your memory-only BYOK key from Scene 05.'}
                     </div>
                   ) : (
@@ -1210,11 +1132,7 @@ export default function App() {
                     className="field-input"
                     value={draftMsg}
                     onChange={(e) => setDraftMsg(e.target.value)}
-                    placeholder={
-                      lang === 'zh'
-                        ? '写下一句此刻的犹豫或问题…'
-                        : 'Write what you are hesitating on…'
-                    }
+                    placeholder={lang === 'zh' ? '写下一句此刻的犹豫或问题…' : 'Write what you are hesitating on…'}
                   />
                   <button type="submit" className="btn-primary" disabled={isSending}>
                     {lang === 'zh' ? '发送 →' : 'Send →'}
@@ -1226,16 +1144,14 @@ export default function App() {
         </section>
       )}
 
-      {/* Scene 04: Horizontal Color-Field Strip + Full-Bleed Exhibition Room */}
+      {/* Scene 04: Horizontal Color-Field Strip + Fullscreen Monochromatic Room */}
       {scene === 'gallery' && (
-        <section className="gallery-scene">
+        <section className="gallery-scene scene-animate" key={`gallery-${activeGalleryFigure?.id || 'strip'}`}>
           {!activeGalleryFigure ? (
             <>
               <div className="gallery-strip-header">
                 <div>
-                  <div className="hero-eyebrow">
-                    {lang === 'zh' ? 'SCENE 04 · COLOR-FIELD STRIP' : 'SCENE 04 · COLOR-FIELD STRIP'}
-                  </div>
+                  <div className="hero-eyebrow">SCENE 04 · COLOR-FIELD STRIP</div>
                   <h1 className="gallery-title">
                     {lang === 'zh' ? '八幅女性先驱色域长廊' : 'Eight-Plate Portrait Gallery'}
                   </h1>
@@ -1257,18 +1173,19 @@ export default function App() {
                     key={fig.id}
                     type="button"
                     className={`poster-plate cf-${fig.color}`}
+                    style={{ animationDelay: `${idx * 65}ms` }}
                     onClick={() => {
                       setActiveGalleryFigure(fig);
                       setWordmarkSeed((s) => s + 1);
                     }}
                   >
                     <PortraitImg figure={fig} />
-                    <div className="monolith-top">
-                      <span className="poster-index">0{idx + 1} / 08</span>
-                      <span className="monolith-mbti">{fig.mbti}</span>
+                    <div className="poster-top">
+                      <span>0{idx + 1} / 08</span>
+                      <span>{fig.mbti}</span>
                     </div>
                     <div className="poster-wordmark-mini">{fig.wordmark}</div>
-                    <div className="monolith-body">
+                    <div className="poster-bottom">
                       <div style={{ fontFamily: 'var(--serif)', fontSize: 25, fontWeight: 700 }}>
                         {lang === 'zh' ? fig.nameZh : fig.nameEn}
                       </div>
@@ -1347,43 +1264,45 @@ export default function App() {
               </div>
 
               <div className="room-chapters">
-                {(lang === 'zh'
-                  ? activeGalleryFigure.chaptersZh
-                  : activeGalleryFigure.chaptersEn
-                ).map((text, idx) => (
-                  <div key={idx} className="chapter-card">
-                    <div className="chapter-num">METHOD 0{idx + 1}</div>
-                    <h3 className="chapter-title">
-                      {lang === 'zh' ? `生命方法 · ${idx + 1}` : `Practice ${idx + 1}`}
-                    </h3>
-                    <p className="chapter-text">{text}</p>
-                  </div>
-                ))}
+                {(lang === 'zh' ? activeGalleryFigure.chaptersZh : activeGalleryFigure.chaptersEn).map(
+                  (text, idx) => (
+                    <div
+                      key={idx}
+                      className="chapter-card"
+                      style={{ animationDelay: `${idx * 80}ms` }}
+                    >
+                      <div className="chapter-num">METHOD 0{idx + 1}</div>
+                      <h3 className="chapter-title">
+                        {lang === 'zh' ? `生命方法 · ${idx + 1}` : `Practice ${idx + 1}`}
+                      </h3>
+                      <p className="chapter-text">{text}</p>
+                    </div>
+                  )
+                )}
               </div>
             </div>
           )}
         </section>
       )}
 
-      {/* Scene 05: Ticket Stub + Black/Gold Coach Card + Fanned Deck + Share */}
+      {/* Scene 05: 05 领礼 (Ticket Stub + Black/Gold Coach Card + Fanned Deck) */}
       {scene === 'gifts' && (
-        <section className="gifts-scene">
+        <section className="gifts-scene scene-animate" key="scene-gifts">
           <div className="gifts-inner">
-            <div className="hero-eyebrow">
-              {lang === 'zh' ? 'SCENE 05 · MUSEUM PLINTH' : 'SCENE 05 · MUSEUM PLINTH'}
-            </div>
+            <div className="hero-eyebrow">SCENE 05 · MUSEUM PLINTH</div>
             <h1 className="gallery-title">
-              {lang === 'zh' ? '带走你的纪念票根与馆藏礼物' : 'Souvenir Ticket & Exit Gifts'}
+              {lang === 'zh' ? '带走你的纪念票根与三件馆藏礼物' : 'Souvenir Ticket & Exit Gifts'}
             </h1>
 
-            {/* Perforated Vintage Ticket Stub */}
+            {/* Gift 1: Perforated Vintage Souvenir Ticket Stub */}
             <div className="ticket-stub">
-              <div>
+              <div className="ticket-shimmer" aria-hidden="true" />
+              <div style={{ position: 'relative', zIndex: 1 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.24em', color: 'var(--brass)' }}>
-                  ADMIT ONE · WOMEN’S AWAKENING MUSEUM
+                  GIFT 01 · ADMIT ONE · WOMEN’S AWAKENING MUSEUM
                 </div>
                 <div style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(22px, 3vw, 30px)', fontWeight: 700, marginTop: 4 }}>
-                  {lang === 'zh' ? '女性觉醒博物馆 · 复古观展票根' : 'Women’s Awakening Museum · Keepsake Ticket'}
+                  {lang === 'zh' ? '女性觉醒博物馆 · 打孔烫金纪念票根' : 'Women’s Awakening Museum · Keepsake Ticket'}
                 </div>
                 <div className="ticket-meta-grid">
                   <div>
@@ -1407,7 +1326,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="ticket-divider">
+              <div className="ticket-divider" style={{ position: 'relative', zIndex: 1 }}>
                 <svg width="56" height="56" viewBox="0 0 60 60" aria-label="Museum seal">
                   <rect x="4" y="4" width="52" height="52" fill="none" stroke="#c82820" strokeWidth="2.5" />
                   <text x="30" y="27" textAnchor="middle" fill="#c82820" fontSize="13" fontWeight="700">
@@ -1433,127 +1352,111 @@ export default function App() {
               </div>
             </div>
 
-            <div className="gifts-grid">
-              {/* Gift 1: Export SKILL.md */}
+            <div className="gifts-grid-2">
+              {/* Gift 2: Black/Gold {MBTI} Coach Card (Skill Export + Memory-only BYOK) */}
               <div className="gift-card is-dark">
                 <div className="gift-tag">
-                  {lang === 'zh' ? '方式一 · 打包带走 SKILL.md' : 'OPTION 1 · EXPORT SKILL.MD'}
+                  {lang === 'zh' ? `礼物二 · 黑金 ${currentMbtiMeta.code} Coach 收藏卡` : `GIFT 02 · ${currentMbtiMeta.code} COACH CARD`}
                 </div>
                 <h2 className="gift-title">
-                  {currentMbtiMeta.code} Coach · {getSkillFilename(currentMbtiMeta.code)}
+                  {lang === 'zh' ? '两种隐私优先的带走与接入方式' : 'Two Privacy-First Ways to Take It'}
                 </h2>
-                <pre className="skill-preview">{skillPreviewText}</pre>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  <button type="button" className="btn-brass" onClick={() => void handleCopySkill()}>
-                    {lang === 'zh' ? '复制 Skill Prompt' : 'Copy Skill Prompt'}
-                  </button>
-                  <button type="button" className="btn-outline" onClick={handleDownloadSkill}>
-                    {lang === 'zh' ? '下载 .md' : 'Download .md'}
-                  </button>
-                </div>
-                {skillFeedback && (
-                  <div style={{ fontSize: 12, color: '#f0cf87' }}>{skillFeedback}</div>
-                )}
-              </div>
 
-              {/* Gift 2: Memory-only BYOK */}
-              <div className="gift-card">
-                <div className="gift-tag">
-                  {lang === 'zh' ? '方式二 · 自带 API Key（不记录）' : 'OPTION 2 · MEMORY-ONLY BYOK'}
-                </div>
-                <h2 className="gift-title">
-                  {lang === 'zh' ? '临时接入你的模型密钥' : 'Use Your Own Key (RAM Only)'}
-                </h2>
-                <div className="privacy-seal">
-                  {lang === 'zh'
-                    ? '隐私承诺：Key 仅存于当前页面内存变量中，不上传我们的服务器、不写入 localStorage / sessionStorage，刷新即清空。'
-                    : 'Privacy seal: Your key lives strictly in JS memory—never written to localStorage, sessionStorage, or our servers.'}
-                </div>
-
-                <form onSubmit={handleSaveByok} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div>
-                    <label className="field-label" htmlFor="byok-provider">
-                      {lang === 'zh' ? '服务商' : 'Provider'}
-                    </label>
-                    <select
-                      id="byok-provider"
-                      className="field-select"
-                      value={byokProvider}
-                      onChange={(e) => setByokProvider(e.target.value as ByokProvider)}
-                    >
-                      <option value="gemini">Google Gemini REST API</option>
-                      <option value="openai">OpenAI Compatible (/chat/completions)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="field-label" htmlFor="byok-key">
-                      API Key
-                    </label>
-                    <input
-                      id="byok-key"
-                      type="password"
-                      className="field-input"
-                      autoComplete="off"
-                      value={byokKeyInput}
-                      onChange={(e) => setByokKeyInput(e.target.value)}
-                      placeholder={byokProvider === 'gemini' ? 'AIza...' : 'sk-...'}
-                    />
-                  </div>
-
-                  {byokProvider === 'openai' && (
-                    <div>
-                      <label className="field-label" htmlFor="byok-endpoint">
-                        Base URL
-                      </label>
-                      <input
-                        id="byok-endpoint"
-                        className="field-input"
-                        value={byokEndpointInput}
-                        onChange={(e) => setByokEndpointInput(e.target.value)}
-                        placeholder="https://api.openai.com/v1"
-                      />
+                <div className="coach-split">
+                  <div className="coach-pane">
+                    <div className="gift-tag">
+                      {lang === 'zh' ? '方式一 · 打包带走 SKILL.md' : 'OPTION 1 · SKILL.MD'}
                     </div>
-                  )}
-
-                  <div>
-                    <label className="field-label" htmlFor="byok-model">
-                      Model ({lang === 'zh' ? '可选' : 'Optional'})
-                    </label>
-                    <input
-                      id="byok-model"
-                      className="field-input"
-                      value={byokModelInput}
-                      onChange={(e) => setByokModelInput(e.target.value)}
-                      placeholder={byokProvider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini'}
-                    />
+                    <div style={{ fontSize: 12, color: 'rgba(245,242,235,0.75)' }}>
+                      {getSkillFilename(currentMbtiMeta.code)}
+                    </div>
+                    <pre className="skill-preview">{skillPreviewText}</pre>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      <button type="button" className="btn-brass" onClick={() => void handleCopySkill()}>
+                        {lang === 'zh' ? '复制 Skill' : 'Copy Skill'}
+                      </button>
+                      <button type="button" className="btn-outline" onClick={handleDownloadSkill}>
+                        {lang === 'zh' ? '下载 .md' : 'Download'}
+                      </button>
+                    </div>
+                    {skillFeedback && (
+                      <div style={{ fontSize: 11.5, color: '#f0cf87' }}>{skillFeedback}</div>
+                    )}
                   </div>
 
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                    <button type="submit" className="btn-primary">
-                      {lang === 'zh' ? '仅本次启用' : 'Arm for session'}
-                    </button>
-                    <button type="button" className="btn-outline" onClick={handleClearByok}>
-                      {lang === 'zh' ? '立即清除 Key' : 'Clear key'}
-                    </button>
-                  </div>
-                </form>
+                  <div className="coach-pane">
+                    <div className="gift-tag">
+                      {lang === 'zh' ? '方式二 · 自带 Key（不记录）' : 'OPTION 2 · BYOK (RAM ONLY)'}
+                    </div>
+                    <div className="privacy-seal-dark">
+                      {lang === 'zh'
+                        ? '仅存当前页面内存变量，不上传服务器、不写入 localStorage / sessionStorage，刷新即清空。'
+                        : 'Memory only—never written to localStorage, sessionStorage, or our servers. Refresh clears it.'}
+                    </div>
 
-                <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>
-                  {byokStatus.armed
-                    ? lang === 'zh'
-                      ? `当前状态：已启用 ${byokStatus.provider} (${byokStatus.model})`
-                      : `Armed: ${byokStatus.provider} (${byokStatus.model})`
-                    : lang === 'zh'
-                    ? '当前状态：未填入 Key（使用默认 /api/docent）'
-                    : 'Status: No key armed (default /api/docent)'}
+                    <form onSubmit={handleSaveByok} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      <select
+                        aria-label="Provider"
+                        className="dark-select"
+                        value={byokProvider}
+                        onChange={(e) => setByokProvider(e.target.value as ByokProvider)}
+                      >
+                        <option value="gemini">Google Gemini REST API</option>
+                        <option value="openai">OpenAI Compatible</option>
+                      </select>
+
+                      <input
+                        type="password"
+                        className="dark-input"
+                        autoComplete="off"
+                        value={byokKeyInput}
+                        onChange={(e) => setByokKeyInput(e.target.value)}
+                        placeholder={byokProvider === 'gemini' ? 'AIza...' : 'sk-...'}
+                      />
+
+                      {byokProvider === 'openai' && (
+                        <input
+                          className="dark-input"
+                          value={byokEndpointInput}
+                          onChange={(e) => setByokEndpointInput(e.target.value)}
+                          placeholder="https://api.openai.com/v1"
+                        />
+                      )}
+
+                      <input
+                        className="dark-input"
+                        value={byokModelInput}
+                        onChange={(e) => setByokModelInput(e.target.value)}
+                        placeholder={byokProvider === 'gemini' ? 'gemini-2.5-flash' : 'gpt-4o-mini'}
+                      />
+
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 2 }}>
+                        <button type="submit" className="btn-brass">
+                          {lang === 'zh' ? '仅本次启用' : 'Arm'}
+                        </button>
+                        <button type="button" className="btn-outline" onClick={handleClearByok}>
+                          {lang === 'zh' ? '立即清除' : 'Clear'}
+                        </button>
+                      </div>
+                    </form>
+
+                    <div style={{ fontSize: 11.5, color: 'rgba(245,242,235,0.72)' }}>
+                      {byokStatus.armed
+                        ? lang === 'zh'
+                          ? `已启用：${byokStatus.provider} (${byokStatus.model})`
+                          : `Armed: ${byokStatus.provider} (${byokStatus.model})`
+                        : lang === 'zh'
+                        ? '未填入 Key（使用默认 /api/docent）'
+                        : 'No key armed (default /api/docent)'}
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Gift 3: Fanned Layered Daily Card Deck */}
+              {/* Gift 3: Fanned Layered Daily Awakening Card Deck */}
               <div className="gift-card">
                 <div className="gift-tag">
-                  {lang === 'zh' ? '礼物三 · 扇形觉醒卡册' : 'GIFT 3 · FANNED CARD DECK'}
+                  {lang === 'zh' ? '礼物三 · 扇形叠放「今日觉醒卡」' : 'GIFT 03 · DAILY AWAKENING CARDS'}
                 </div>
                 <h2 className="gift-title">
                   {lang === 'zh'
@@ -1568,14 +1471,12 @@ export default function App() {
                   <div className="fanned-card layer-back-1" aria-hidden="true">
                     <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>{nextDailyCard.mbti}</div>
                   </div>
-                  <div className="fanned-card layer-front">
+                  <div className="fanned-card layer-front" key={activeDailyCard.id}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--brass)', letterSpacing: '0.1em' }}>
                         {activeDailyCard.mbti} · {lang === 'zh' ? activeDailyCard.figureZh : activeDailyCard.figureEn}
                       </span>
-                      <span className="checkin-stamp">
-                        {lang === 'zh' ? '已签到' : 'STAMPED'}
-                      </span>
+                      <span className="checkin-stamp">{lang === 'zh' ? '已签到' : 'STAMPED'}</span>
                     </div>
                     <p style={{ margin: '10px 0', fontFamily: 'var(--serif)', fontSize: 16.5, lineHeight: 1.55 }}>
                       {lang === 'zh' ? activeDailyCard.promptZh : activeDailyCard.promptEn}
@@ -1609,7 +1510,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* One-Click Share Invitation Card */}
+            {/* One-Click Share Exhibition Invite */}
             <div className="share-strip">
               <div>
                 <div className="gift-tag">
@@ -1653,18 +1554,10 @@ export default function App() {
                 : 'Finish to mint your souvenir ticket and match your MBTI Coach lens.'}
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <button
-                type="button"
-                className="quiz-option"
-                onClick={() => handleQuizAnswer(QUIZ_ROUNDS[quizStep].letterA)}
-              >
+              <button type="button" className="quiz-option" onClick={() => handleQuizAnswer(QUIZ_ROUNDS[quizStep].letterA)}>
                 {lang === 'zh' ? QUIZ_ROUNDS[quizStep].aZh : QUIZ_ROUNDS[quizStep].aEn}
               </button>
-              <button
-                type="button"
-                className="quiz-option"
-                onClick={() => handleQuizAnswer(QUIZ_ROUNDS[quizStep].letterB)}
-              >
+              <button type="button" className="quiz-option" onClick={() => handleQuizAnswer(QUIZ_ROUNDS[quizStep].letterB)}>
                 {lang === 'zh' ? QUIZ_ROUNDS[quizStep].bZh : QUIZ_ROUNDS[quizStep].bEn}
               </button>
             </div>
