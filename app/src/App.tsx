@@ -27,6 +27,7 @@ import './App.css';
 type SceneId = 'hero' | 'wall' | 'salon' | 'gallery' | 'gifts';
 type Lang = 'zh' | 'en';
 type HallTabId = 0 | 1 | 2 | 3 | 4;
+type TemperamentFilter = 'all' | 'NT' | 'NF' | 'SJ' | 'SP';
 
 interface FigureProfile {
   id: string;
@@ -34,6 +35,7 @@ interface FigureProfile {
   nameEn: string;
   signature: string;
   mbti: string;
+  temperament: 'NT' | 'NF' | 'SJ' | 'SP';
   era: string;
   wordmark: string;
   fieldZh: string;
@@ -63,6 +65,14 @@ const HALL_TAB_LABELS: Array<{ zh: string; en: string }> = [
   { zh: '影响力', en: 'Impact' },
 ];
 
+const TEMPERAMENT_FILTERS: Array<{ id: TemperamentFilter; zh: string; en: string }> = [
+  { id: 'all', zh: '全部', en: 'All' },
+  { id: 'NT', zh: 'NT 理性', en: 'NT Analysts' },
+  { id: 'NF', zh: 'NF 理想', en: 'NF Diplomats' },
+  { id: 'SJ', zh: 'SJ 守护', en: 'SJ Sentinels' },
+  { id: 'SP', zh: 'SP 行动', en: 'SP Explorers' },
+];
+
 const FLAGSHIP_FIGURES: FigureProfile[] = [
   {
     id: 'ruth-bader-ginsburg',
@@ -70,6 +80,7 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     nameEn: 'Ruth Bader Ginsburg',
     signature: 'ruth.',
     mbti: 'INTJ',
+    temperament: 'NT',
     era: '1933–2020',
     wordmark: 'DISSENT',
     fieldZh: '法学家与大法官',
@@ -100,6 +111,7 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     nameEn: 'Marie Curie',
     signature: 'marie.',
     mbti: 'INTJ',
+    temperament: 'NT',
     era: '1867–1934',
     wordmark: 'RADIUM',
     fieldZh: '物理与化学科学家',
@@ -130,6 +142,7 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     nameEn: 'Virginia Woolf',
     signature: 'virginia.',
     mbti: 'INFP',
+    temperament: 'NF',
     era: '1882–1941',
     wordmark: 'ROOM',
     fieldZh: '现代主义作家与文学评论家',
@@ -160,6 +173,7 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     nameEn: 'Tu Youyou',
     signature: 'youyou.',
     mbti: 'ISTJ',
+    temperament: 'SJ',
     era: '1930–',
     wordmark: 'HERB',
     fieldZh: '药学家',
@@ -190,6 +204,7 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     nameEn: 'Ada Lovelace',
     signature: 'ada.',
     mbti: 'ENTP',
+    temperament: 'NT',
     era: '1815–1852',
     wordmark: 'ORBIT',
     fieldZh: '数学家与计算先驱',
@@ -220,6 +235,7 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     nameEn: 'Toni Morrison',
     signature: 'toni.',
     mbti: 'INFJ',
+    temperament: 'NF',
     era: '1931–2019',
     wordmark: 'VIVA',
     fieldZh: '小说家与编辑',
@@ -250,6 +266,7 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     nameEn: 'Jane Goodall',
     signature: 'jane.',
     mbti: 'INFJ',
+    temperament: 'NF',
     era: '1934–',
     wordmark: 'ROOTS',
     fieldZh: '灵长类学家与环保倡导者',
@@ -280,6 +297,7 @@ const FLAGSHIP_FIGURES: FigureProfile[] = [
     nameEn: 'Grace Hopper',
     signature: 'grace.',
     mbti: 'ENTJ',
+    temperament: 'NT',
     era: '1906–1992',
     wordmark: 'COMPILE',
     fieldZh: '计算机科学家',
@@ -344,6 +362,7 @@ const DAILY_CARDS = [
 const PILL_ROTATIONS = [-4, 2, -2, 3, -5, 1, -3, 4];
 const STORAGE_KEY_CUSTOM_QS = 'wam_custom_questions_v2';
 const STORAGE_KEY_COUNTS = 'wam_resonance_counts_v2';
+const CANONICAL_SITE_URL = 'https://awakening.mangofolio.com/';
 
 function safeReadJson<T>(key: string, fallback: T): T {
   try {
@@ -367,6 +386,179 @@ function pickRandomThree(items: FigureProfile[], excludeIds: string[] = []): Fig
   const pool = items.filter((f) => !excludeIds.includes(f.id));
   const source = pool.length >= 3 ? pool : items;
   return [...source].sort(() => Math.random() - 0.5).slice(0, 3);
+}
+
+function wrapCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number
+): number {
+  const chars = Array.from(text);
+  let line = '';
+  let currentY = y;
+  for (let i = 0; i < chars.length; i += 1) {
+    const testLine = line + chars[i];
+    if (ctx.measureText(testLine).width > maxWidth && line.length > 0) {
+      ctx.fillText(line, x, currentY);
+      line = chars[i];
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line) {
+    ctx.fillText(line, x, currentY);
+    currentY += lineHeight;
+  }
+  return currentY;
+}
+
+function downloadTypographicSharePoster(opts: {
+  ticketId: string;
+  mbti: string;
+  archetype: string;
+  question: string;
+  figureName: string;
+  echo: string;
+  lang: Lang;
+}): void {
+  const width = 1080;
+  const height = 1440;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  // Background warm cream
+  ctx.fillStyle = '#F0ECE4';
+  ctx.fillRect(0, 0, width, height);
+
+  // Inner editorial paper frame
+  ctx.fillStyle = '#FAF8F4';
+  ctx.fillRect(58, 58, width - 116, height - 116);
+
+  // Gold double border
+  ctx.strokeStyle = '#9E7E43';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(58, 58, width - 116, height - 116);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(74, 74, width - 148, height - 148);
+
+  // Header brand mark
+  ctx.fillStyle = '#B6261E';
+  ctx.font = '700 24px Georgia, serif';
+  ctx.fillText('/  EXHIBITION ADMISSION POSTER', 120, 152);
+
+  ctx.fillStyle = '#1E1B18';
+  ctx.font = '700 66px "Songti SC", "Noto Serif SC", Georgia, serif';
+  ctx.fillText(opts.lang === 'zh' ? '女性觉醒博物馆' : "Women's Awakening", 120, 248);
+  if (opts.lang === 'en') {
+    ctx.fillText('Museum', 120, 326);
+  }
+
+  ctx.fillStyle = '#82796E';
+  ctx.font = '500 26px "PingFang SC", sans-serif';
+  ctx.fillText(
+    opts.lang === 'zh'
+      ? '你现在的纠结，有人已经走过。'
+      : 'The doubt you carry today has already been walked through.',
+    120,
+    opts.lang === 'zh' ? 304 : 382
+  );
+
+  // Divider
+  ctx.strokeStyle = 'rgba(30, 27, 24, 0.16)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(120, 420);
+  ctx.lineTo(width - 120, 420);
+  ctx.stroke();
+
+  // MBTI Stamp
+  ctx.fillStyle = '#1E1B18';
+  ctx.fillRect(120, 466, 300, 110);
+  ctx.fillStyle = '#D7B87A';
+  ctx.font = '700 50px Georgia, serif';
+  ctx.fillText(opts.mbti, 150, 526);
+  ctx.fillStyle = '#F5F2EB';
+  ctx.font = '500 22px "PingFang SC", sans-serif';
+  ctx.fillText(opts.archetype, 150, 558);
+
+  // Ticket ID right
+  ctx.fillStyle = '#82796E';
+  ctx.font = '600 18px sans-serif';
+  ctx.fillText('TICKET NO.', width - 330, 502);
+  ctx.fillStyle = '#1E1B18';
+  ctx.font = '700 28px Georgia, serif';
+  ctx.fillText(opts.ticketId, width - 330, 540);
+
+  // Question
+  ctx.fillStyle = '#9E7E43';
+  ctx.font = '700 22px sans-serif';
+  ctx.fillText(opts.lang === 'zh' ? '我带着的问题' : 'MY QUESTION', 120, 672);
+
+  ctx.fillStyle = '#1E1B18';
+  ctx.font = '700 52px "Songti SC", "Noto Serif SC", Georgia, serif';
+  const afterQ = wrapCanvasText(ctx, `「${opts.question}」`, 120, 746, width - 240, 76);
+
+  // Echo section
+  const echoStart = Math.max(afterQ + 46, 940);
+  ctx.fillStyle = '#EFE9DD';
+  ctx.fillRect(120, echoStart, width - 240, 210);
+  ctx.fillStyle = '#B6261E';
+  ctx.fillRect(120, echoStart, 8, 210);
+
+  ctx.fillStyle = '#5C554C';
+  ctx.font = '700 20px sans-serif';
+  ctx.fillText(
+    opts.lang === 'zh' ? `共鸣先驱 · ${opts.figureName}` : `MATCHED PIONEER · ${opts.figureName}`,
+    158,
+    echoStart + 50
+  );
+  ctx.fillStyle = '#23201D';
+  ctx.font = '500 28px "PingFang SC", sans-serif';
+  wrapCanvasText(ctx, opts.echo, 158, echoStart + 104, width - 320, 44);
+
+  // Bottom red seal + URL
+  ctx.strokeStyle = '#B6261E';
+  ctx.setLineDash([8, 6]);
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(width - 190, height - 180, 62, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#B6261E';
+  ctx.font = '700 22px "Songti SC", serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('觉醒', width - 190, height - 186);
+  ctx.fillText('藏印', width - 190, height - 156);
+  ctx.textAlign = 'left';
+
+  ctx.fillStyle = '#82796E';
+  ctx.font = '600 22px Georgia, serif';
+  ctx.fillText('awakening.mangofolio.com', 120, height - 168);
+  ctx.font = '400 18px "PingFang SC", sans-serif';
+  ctx.fillText(
+    opts.lang === 'zh' ? '扫码或访问网址 · 领取你的专属票根与 Coach' : 'Visit online to mint your own ticket & Coach',
+    120,
+    height - 134
+  );
+
+  canvas.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `awakening-museum-${opts.mbti.toLowerCase()}.png`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, 'image/png');
 }
 
 function buildFallbackCoachReply(
@@ -430,7 +622,7 @@ function PortraitImg({ figure, className }: { figure: FigureProfile; className?:
   );
 }
 
-function CinemaPortrait({ figure, lang }: { figure: FigureProfile; lang: Lang }) {
+function CinemaPortrait({ figure, lang, className }: { figure: FigureProfile; lang: Lang; className?: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     setFailed(false);
@@ -454,7 +646,7 @@ function CinemaPortrait({ figure, lang }: { figure: FigureProfile; lang: Lang })
       loading="eager"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="cinema-portrait-img"
+      className={className || 'cinema-portrait-img'}
     />
   );
 }
@@ -463,7 +655,7 @@ export default function App() {
   const [scene, setScene] = useState<SceneId>('hero');
   const [lang, setLang] = useState<Lang>('zh');
 
-  // Hero default triptych (RBG, Marie Curie, Virginia Woolf)
+  // Hero default triptych
   const [heroFigures, setHeroFigures] = useState<FigureProfile[]>(() => [
     FLAGSHIP_FIGURES[0],
     FLAGSHIP_FIGURES[1],
@@ -507,7 +699,7 @@ export default function App() {
   const coachEndRef = useRef<HTMLDivElement | null>(null);
 
   // Scene 04
-  const stripRef = useRef<HTMLDivElement | null>(null);
+  const [temperamentFilter, setTemperamentFilter] = useState<TemperamentFilter>('all');
   const [activeGalleryFigure, setActiveGalleryFigure] = useState<FigureProfile | null>(null);
   const [wordmarkSeed, setWordmarkSeed] = useState(1);
   const [savedPlateIds, setSavedPlateIds] = useState<string[]>([]);
@@ -519,6 +711,8 @@ export default function App() {
   const [byokEndpointInput, setByokEndpointInput] = useState('');
   const [byokModelInput, setByokModelInput] = useState('');
   const [showByokModal, setShowByokModal] = useState(false);
+  const [showSocialModal, setShowSocialModal] = useState(false);
+  const [posterNotice, setPosterNotice] = useState('');
   const [skillFeedback, setSkillFeedback] = useState('');
   const [ticketCopied, setTicketCopied] = useState(false);
   const [dailyIndex, setDailyIndex] = useState(0);
@@ -529,6 +723,9 @@ export default function App() {
   const isFullscreenHall = scene === 'gallery' && activeGalleryFigure !== null;
   const isDarkNav = scene === 'hero';
   const ticketId = useMemo(() => `WAM-${selectedMbti}-2026`, [selectedMbti]);
+
+  const canNativeShare =
+    typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const allQuestions = useMemo(
     () =>
@@ -567,6 +764,14 @@ export default function App() {
     [selectedMbti]
   );
 
+  const visibleGalleryFigures = useMemo(
+    () =>
+      temperamentFilter === 'all'
+        ? FLAGSHIP_FIGURES
+        : FLAGSHIP_FIGURES.filter((f) => f.temperament === temperamentFilter),
+    [temperamentFilter]
+  );
+
   const skillInput = useMemo(
     () => ({
       mbti: currentMbtiMeta.code,
@@ -582,6 +787,38 @@ export default function App() {
       matchedFigureNames: [activeFigure.nameZh, activeFigure.nameEn],
     }),
     [currentMbtiMeta, coachMessages, lang, activeFigure]
+  );
+
+  const shareMessage = useMemo(
+    () =>
+      lang === 'zh'
+        ? `我刚在「女性觉醒博物馆」拿到入展票根（${ticketId} · ${currentMbtiMeta.code} ${currentMbtiMeta.archetypeZh}），和 ${activeFigure.nameZh} 探讨了「${activeQuestion.pillZh}」。你现在的纠结，有人已经走过。`
+        : `I just visited the Women's Awakening Museum (Ticket ${ticketId} · ${currentMbtiMeta.code}) and explored "${activeQuestion.pillEn}" with ${activeFigure.nameEn}.`,
+    [lang, ticketId, currentMbtiMeta, activeFigure, activeQuestion]
+  );
+
+  const shareUrl = useMemo(
+    () =>
+      typeof window !== 'undefined' && window.location.origin.startsWith('http')
+        ? window.location.origin
+        : CANONICAL_SITE_URL,
+    []
+  );
+
+  const weiboShareUrl = useMemo(
+    () =>
+      `https://service.weibo.com/share/share.php?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(
+        shareMessage
+      )}`,
+    [shareUrl, shareMessage]
+  );
+
+  const twitterShareUrl = useMemo(
+    () =>
+      `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareMessage)}&url=${encodeURIComponent(
+        shareUrl
+      )}`,
+    [shareMessage, shareUrl]
   );
 
   useEffect(() => {
@@ -853,22 +1090,45 @@ export default function App() {
     setCheckedInDays((d) => d + 1);
   }
 
-  async function handleCopyShareInvite() {
-    const invite =
+  function handleGeneratePoster() {
+    downloadTypographicSharePoster({
+      ticketId,
+      mbti: currentMbtiMeta.code,
+      archetype: lang === 'zh' ? currentMbtiMeta.archetypeZh : currentMbtiMeta.archetypeEn,
+      question: lang === 'zh' ? activeQuestion.pillZh : activeQuestion.pillEn,
+      figureName: lang === 'zh' ? activeFigure.nameZh : activeFigure.nameEn,
+      echo: lang === 'zh' ? activeFigure.chaptersZh[0] : activeFigure.chaptersEn[0],
+      lang,
+    });
+    setPosterNotice(
       lang === 'zh'
-        ? `我刚在「女性觉醒博物馆」拿到我的观展票根（${ticketId} · ${currentMbtiMeta.code} ${currentMbtiMeta.archetypeZh}），和 ${activeFigure.nameZh} 聊了「${activeQuestion.pillZh}」。你也来看看：${window.location.origin}`
-        : `I just visited the Women’s Awakening Museum (Ticket ${ticketId} · ${currentMbtiMeta.code}) and explored "${activeQuestion.pillEn}" with ${activeFigure.nameEn}: ${window.location.origin}`;
+        ? '已为你下载 PNG 海报，可直接发布到小红书 / 微信朋友圈 / Instagram。'
+        : 'Poster PNG downloaded — ready to post to Xiaohongshu, WeChat, or Instagram.'
+    );
+    window.setTimeout(() => setPosterNotice(''), 3600);
+  }
+
+  async function handleNativeShare() {
+    if (!canNativeShare) return;
     try {
-      await navigator.clipboard.writeText(invite);
+      await navigator.share({
+        title: lang === 'zh' ? '女性觉醒博物馆' : "Women's Awakening Museum",
+        text: shareMessage,
+        url: shareUrl,
+      });
+    } catch {
+      // User dismissed native share sheet.
+    }
+  }
+
+  async function handleCopyShareLink() {
+    try {
+      await navigator.clipboard.writeText(`${shareMessage}\n${shareUrl}`);
       setShareCopied(true);
       window.setTimeout(() => setShareCopied(false), 2400);
     } catch {
       setShareCopied(false);
     }
-  }
-
-  function scrollGallery(dir: -1 | 1) {
-    stripRef.current?.scrollBy({ left: dir * 360, behavior: 'smooth' });
   }
 
   const figureStarters =
@@ -1435,59 +1695,92 @@ export default function App() {
         </section>
       )}
 
-      {/* Scene 04: Horizontal Strip + Fullscreen Monochromatic Cinema Poster Hall */}
+      {/* Scene 04: Cinema-Poster Exhibition Wall + Fullscreen Single-Plate Hall */}
       {scene === 'gallery' && (
         <section
           className={`gallery-scene scene-animate ${isFullscreenHall ? 'is-fullscreen-hall' : ''}`}
-          key={`gallery-${activeGalleryFigure?.id || 'strip'}`}
+          key={`gallery-${activeGalleryFigure?.id || `wall-${temperamentFilter}`}`}
         >
           {!activeGalleryFigure ? (
-            <>
-              <div className="gallery-strip-header">
+            <div className="exhibition-wall-inner">
+              <div className="exhibition-wall-head">
                 <div>
-                  <div className="hero-eyebrow">SCENE 04 · COLOR-FIELD STRIP</div>
+                  <div className="hero-eyebrow">SCENE 04 · CINEMA-POSTER EXHIBITION WALL</div>
                   <h1 className="gallery-title">
-                    {lang === 'zh' ? '八幅女性先驱色域长廊' : 'Eight-Plate Portrait Gallery'}
+                    {lang === 'zh' ? '肖像长廊' : 'Portrait Gallery'}
                   </h1>
+                  <p className="gallery-subtitle">
+                    {lang === 'zh'
+                      ? '八幅色域电影海报，记录八种穿透时代的清醒与定力。点击任意一幅，推开她的全屏单色展厅。'
+                      : 'Eight color-field cinema posters honoring distinct ways of seeing and standing firm. Select any plate to enter her fullscreen hall.'}
+                  </p>
                 </div>
 
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button type="button" className="btn-outline" onClick={() => scrollGallery(-1)}>←</button>
-                  <button type="button" className="btn-outline" onClick={() => scrollGallery(1)}>→</button>
+                <div className="gallery-filter-strip" role="group" aria-label="Filter portraits">
+                  {TEMPERAMENT_FILTERS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`filter-minimal-btn ${temperamentFilter === item.id ? 'is-active' : ''}`}
+                      onClick={() => setTemperamentFilter(item.id)}
+                    >
+                      {lang === 'zh' ? item.zh : item.en}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="gallery-strip" ref={stripRef}>
-                {FLAGSHIP_FIGURES.map((fig, idx) => (
-                  <button
-                    key={fig.id}
-                    type="button"
-                    className={`poster-plate cf-${fig.color}`}
-                    style={{ animationDelay: `${idx * 65}ms` }}
-                    onClick={() => {
-                      setActiveGalleryFigure(fig);
-                      setWordmarkSeed((s) => s + 1);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                  >
-                    <PortraitImg figure={fig} />
-                    <div className="poster-top">
-                      <span>0{idx + 1} / 08</span>
-                      <span>{fig.mbti}</span>
-                    </div>
-                    <div className="poster-wordmark-mini">{fig.wordmark}</div>
-                    <div className="poster-bottom">
-                      <div style={{ fontFamily: 'var(--serif)', fontSize: 25, fontWeight: 700 }}>
-                        {lang === 'zh' ? fig.nameZh : fig.nameEn}
+              <div className="cinema-wall-grid">
+                {visibleGalleryFigures.map((fig, idx) => {
+                  const globalIdx = FLAGSHIP_FIGURES.findIndex((item) => item.id === fig.id);
+                  const colPos = idx % 3;
+                  const staggerClass =
+                    colPos === 1 ? 'is-offset-mid' : colPos === 2 ? 'is-offset-low' : '';
+                  const plateNo = `0${globalIdx + 1}`.slice(-2);
+
+                  return (
+                    <button
+                      key={fig.id}
+                      type="button"
+                      className={`cinema-wall-item ${staggerClass}`}
+                      style={{ animationDelay: `${idx * 75}ms` }}
+                      onClick={() => {
+                        setActiveGalleryFigure(fig);
+                        setWordmarkSeed((s) => s + 1);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                    >
+                      <div className={`wall-poster-frame cf-${fig.color}`}>
+                        <span className="wall-poster-index">{plateNo}</span>
+                        <div className="wall-poster-keyword" aria-hidden="true">
+                          {fig.wordmark}
+                        </div>
+                        <div className="wall-poster-portrait-card">
+                          <CinemaPortrait
+                            figure={fig}
+                            lang={lang}
+                            className="wall-poster-portrait-img"
+                          />
+                        </div>
+                        <span className="wall-poster-hover-cta">Enter Hall →</span>
                       </div>
-                      <div style={{ fontSize: 12.5, opacity: 0.9, marginTop: 4 }}>
-                        {fig.era} · {lang === 'zh' ? fig.fieldZh : fig.fieldEn}
+
+                      <div className="wall-poster-caption">
+                        <span className="wall-poster-name">
+                          {lang === 'zh' ? fig.nameZh : fig.nameEn}
+                        </span>
+                        <span className="wall-poster-meta">
+                          {fig.era} · {fig.mbti}
+                        </span>
                       </div>
-                    </div>
-                  </button>
-                ))}
+                      <div className="wall-poster-field">
+                        {lang === 'zh' ? fig.fieldZh : fig.fieldEn}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
-            </>
+            </div>
           ) : (
             <div className="cinema-hall-wrap">
               {/* Above the Fold: 100vh Full-Bleed Solid Color-Field Cinema Poster */}
@@ -1516,7 +1809,6 @@ export default function App() {
                   </button>
                 </div>
 
-                {/* Layer 2: Giant Centered White Wordmark Behind Portrait */}
                 <div
                   className="cinema-giant-wordmark"
                   key={`wm-${activeGalleryFigure.id}-${wordmarkSeed}`}
@@ -1525,12 +1817,10 @@ export default function App() {
                   {activeGalleryFigure.wordmark}
                 </div>
 
-                {/* Layer 3: Crisp Centered Grayscale B&W Vertical Portrait ON TOP */}
                 <div className="cinema-portrait-frame" key={`pt-${activeGalleryFigure.id}-${wordmarkSeed}`}>
                   <CinemaPortrait figure={activeGalleryFigure} lang={lang} />
                 </div>
 
-                {/* Three Minimal Bottom Anchors */}
                 <div className="cinema-bottom-bar">
                   <div className="cinema-bottom-left">
                     <h1 className="cinema-bl-name">
@@ -1625,7 +1915,7 @@ export default function App() {
         </section>
       )}
 
-      {/* Scene 05: Museum Souvenirs Exhibition Plinth */}
+      {/* Scene 05: Museum Souvenirs Exhibition Plinth + Multi-Platform Social Share */}
       {scene === 'gifts' && (
         <section className="gifts-scene scene-animate" key="scene-gifts">
           <div className="gifts-inner">
@@ -1642,7 +1932,6 @@ export default function App() {
                 : 'Your admission stub, personal Coach card, and 365-day awakening stack.'}
             </p>
 
-            {/* Warm Sand Exhibition Plinth Holding 3 Equal-Height Physical Souvenirs */}
             <div className="museum-plinth">
               {/* Left: Perforated Gold-Border Cream Ticket */}
               <div className="souvenir-slot">
@@ -1842,32 +2131,19 @@ export default function App() {
               </div>
             </div>
 
-            {/* Full-Width Bottom Invite Card with Crimson Left Bar */}
+            {/* Full-Width Bottom Invite Card — Friendly Multi-Platform Social Share */}
             <div className="invite-banner">
-              <div>
-                <h2 className="invite-banner-title">
-                  {lang === 'zh' ? '邀请更多正在纠结的她来看展' : 'Invite another woman navigating a crossroads'}
-                </h2>
-                <p className="invite-banner-desc">
-                  {lang === 'zh'
-                    ? `一键复制你的 ${ticketId} 票根邀请语，把这份安静而有力的馆藏体验分享出去。`
-                    : `Share your ${ticketId} admission invite with a friend who might enjoy this quiet exhibition.`}
-                </p>
-              </div>
-              <div className="invite-banner-actions">
-                <button
-                  type="button"
-                  className="btn-crimson"
-                  onClick={() => void handleCopyShareInvite()}
-                >
-                  {shareCopied
-                    ? lang === 'zh'
-                      ? '✓ 已复制分享文案'
-                      : '✓ Share text copied'
-                    : lang === 'zh'
-                    ? '复制分享文案'
-                    : 'Copy share text'}
-                </button>
+              <div className="invite-banner-top">
+                <div>
+                  <h2 className="invite-banner-title">
+                    {lang === 'zh' ? '邀请更多正在纠结的她来看展' : 'Invite another woman navigating a crossroads'}
+                  </h2>
+                  <p className="invite-banner-desc">
+                    {lang === 'zh'
+                      ? '一键生成可发小红书 / 朋友圈 / Instagram 的海报，或直接分享到常用社交平台。'
+                      : 'Generate a shareable PNG poster for social feeds, or share directly with one click.'}
+                  </p>
+                </div>
                 <button
                   type="button"
                   className="btn-outline"
@@ -1879,9 +2155,103 @@ export default function App() {
                   {lang === 'zh' ? '再逛长廊' : 'Back to Gallery'}
                 </button>
               </div>
+
+              <div className="invite-share-row">
+                <button
+                  type="button"
+                  className="btn-crimson"
+                  onClick={handleGeneratePoster}
+                >
+                  {lang === 'zh' ? '生成分享海报 (PNG)' : 'Generate Poster (PNG)'}
+                </button>
+
+                {canNativeShare && (
+                  <button
+                    type="button"
+                    className="share-platform-btn"
+                    onClick={() => void handleNativeShare()}
+                  >
+                    {lang === 'zh' ? '系统分享' : 'System Share'}
+                  </button>
+                )}
+
+                <a
+                  href={weiboShareUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="share-platform-btn"
+                >
+                  {lang === 'zh' ? '微博' : 'Weibo'}
+                </a>
+
+                <a
+                  href={twitterShareUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="share-platform-btn"
+                >
+                  X / Twitter
+                </a>
+
+                <button
+                  type="button"
+                  className="share-platform-btn"
+                  onClick={() => setShowSocialModal(true)}
+                >
+                  {lang === 'zh' ? '微信 / 小红书' : 'WeChat / RED'}
+                </button>
+
+                <button
+                  type="button"
+                  className="share-quiet-link"
+                  onClick={() => void handleCopyShareLink()}
+                >
+                  {shareCopied
+                    ? lang === 'zh'
+                      ? '✓ 已复制'
+                      : '✓ Copied'
+                    : lang === 'zh'
+                    ? '复制链接'
+                    : 'Copy link'}
+                </button>
+              </div>
+
+              {posterNotice && (
+                <div style={{ fontSize: 12.5, color: 'var(--brass)', fontWeight: 600 }}>
+                  {posterNotice}
+                </div>
+              )}
             </div>
           </div>
         </section>
+      )}
+
+      {/* Modal: WeChat / Xiaohongshu Share Guidance */}
+      {showSocialModal && (
+        <div className="modal-backdrop" onClick={() => setShowSocialModal(false)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <h2 className="modal-title">
+              {lang === 'zh' ? '分享到微信朋友圈 / 小红书' : 'Share to WeChat / Xiaohongshu'}
+            </h2>
+            <p className="modal-desc">
+              {lang === 'zh'
+                ? '已为你准备好馆藏排版文案与纯净海报图，打开小红书 / 微信直接发图并粘贴文案即可。'
+                : 'Save the PNG poster and copy the caption below, then post directly to WeChat or Xiaohongshu.'}
+            </p>
+            <div className="share-copy-preview">{`${shareMessage}\n${shareUrl}`}</div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10 }}>
+              <button type="button" className="btn-outline" onClick={() => void handleCopyShareLink()}>
+                {shareCopied ? (lang === 'zh' ? '✓ 文案已复制' : '✓ Copied') : (lang === 'zh' ? '复制文案' : 'Copy caption')}
+              </button>
+              <button type="button" className="btn-crimson" onClick={handleGeneratePoster}>
+                {lang === 'zh' ? '下载 PNG 海报' : 'Download PNG Poster'}
+              </button>
+              <button type="button" className="btn-outline" onClick={() => setShowSocialModal(false)}>
+                {lang === 'zh' ? '关闭' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Modal: Memory-Only BYOK API Key Drawer */}

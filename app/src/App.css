@@ -1,5 +1,6 @@
 :root {
   --stone: #f0ece4;
+  --gallery-cream: #f5f3ee;
   --paper: #faf8f4;
   --ink: #23201d;
   --ink-soft: #5c554c;
@@ -49,6 +50,11 @@ body,
 
 @keyframes colReveal {
   0% { opacity: 0; transform: translateY(22px) scale(1.03); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes plateRise {
+  0% { opacity: 0; transform: translateY(34px) scale(0.98); }
   100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
@@ -138,7 +144,7 @@ body,
 }
 
 .museum-nav.is-glass-light {
-  background: rgba(240, 236, 228, 0.92);
+  background: rgba(245, 243, 238, 0.92);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
@@ -1315,10 +1321,10 @@ body,
   gap: 12px;
 }
 
-/* ===== Scene 04: Horizontal Strip + Fullscreen Cinema Poster Hall (1:1 image_8839fb + image_885d55) ===== */
+/* ===== Scene 04: Cinema-Poster Exhibition Wall + Fullscreen Single-Plate Hall ===== */
 .gallery-scene {
   min-height: 100vh;
-  background: var(--stone);
+  background: var(--gallery-cream);
   padding-top: 58px;
 }
 
@@ -1327,19 +1333,225 @@ body,
   background: #f0ece4;
 }
 
-.gallery-strip-header {
+.exhibition-wall-inner {
+  max-width: 1340px;
+  margin: 0 auto;
+  padding: clamp(42px, 5.5vw, 72px) clamp(20px, 4vw, 56px) 108px;
+}
+
+.exhibition-wall-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 14px;
-  padding: clamp(22px, 3vw, 38px) clamp(16px, 4vw, 48px) 18px;
+  gap: 24px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(35, 32, 29, 0.12);
 }
 
 .gallery-title {
-  margin: 0;
+  margin: 6px 0 0;
   font-family: var(--serif);
-  font-size: clamp(26px, 3.4vw, 42px);
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #1e1b18;
+}
+
+.gallery-subtitle {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  max-width: 520px;
+  line-height: 1.6;
+}
+
+.gallery-filter-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.filter-minimal-btn {
+  border: 1px solid rgba(35, 32, 29, 0.18);
+  background: transparent;
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 7px 15px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-minimal-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.filter-minimal-btn.is-active {
+  background: #1e1b18;
+  border-color: #1e1b18;
+  color: #f5f3ee;
+}
+
+/* Asymmetric Staggered Cinema-Poster Exhibition Wall */
+.cinema-wall-grid {
+  margin-top: 48px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(24px, 3.6vw, 52px);
+  row-gap: clamp(44px, 6vw, 76px);
+  align-items: start;
+}
+
+.cinema-wall-item {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: plateRise 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cinema-wall-item.is-offset-mid {
+  margin-top: clamp(28px, 4.8vw, 68px);
+}
+
+.cinema-wall-item.is-offset-low {
+  margin-top: clamp(12px, 2.2vw, 32px);
+}
+
+.wall-poster-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  box-shadow: 0 18px 40px rgba(24, 21, 18, 0.08);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinema-wall-item:hover .wall-poster-frame {
+  transform: translateY(-8px);
+  box-shadow: 0 30px 60px rgba(24, 21, 18, 0.2);
+}
+
+.wall-poster-index {
+  position: absolute;
+  top: 16px;
+  left: 18px;
+  z-index: 6;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.wall-poster-keyword {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  font-family: var(--sans);
+  font-size: clamp(46px, 5.4vw, 84px);
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  line-height: 0.95;
+  color: rgba(255, 255, 255, 0.92);
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinema-wall-item:hover .wall-poster-keyword {
+  transform: translate(-50%, -54%) scale(1.04);
+}
+
+.wall-poster-portrait-card {
+  position: relative;
+  z-index: 4;
+  width: 68%;
+  height: 74%;
+  overflow: hidden;
+  background: #e2ded8;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.22);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cinema-wall-item:hover .wall-poster-portrait-card {
+  transform: scale(1.045);
+}
+
+.wall-poster-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: grayscale(100%) contrast(1.08);
+  display: block;
+}
+
+.wall-poster-hover-cta {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 7;
+  background: rgba(20, 18, 16, 0.84);
+  color: #f5f3ee;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 6px 12px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.cinema-wall-item:hover .wall-poster-hover-cta {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.wall-poster-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px;
+}
+
+.wall-poster-name {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  color: #1e1b18;
+}
+
+.wall-poster-meta {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.wall-poster-field {
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  margin-top: -8px;
+  padding: 0 2px;
 }
 
 .hero-eyebrow {
@@ -1351,79 +1563,7 @@ body,
   margin-bottom: 6px;
 }
 
-.gallery-strip {
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding: 8px clamp(16px, 4vw, 48px) 44px;
-  scrollbar-width: thin;
-}
-
-.poster-plate {
-  position: relative;
-  flex: 0 0 clamp(270px, 27vw, 340px);
-  height: clamp(430px, 64vh, 560px);
-  scroll-snap-align: start;
-  border: 0;
-  padding: 24px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  animation: colReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.poster-plate::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.08) 45%, rgba(0, 0, 0, 0.68));
-  pointer-events: none;
-}
-
-.poster-plate:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 48px rgba(35, 32, 29, 0.24);
-}
-
-.poster-plate:hover .portrait-layer {
-  transform: scale(1.06);
-  filter: grayscale(40%) contrast(1.16);
-}
-
-.poster-top {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  color: rgba(255, 255, 255, 0.92);
-}
-
-.poster-wordmark-mini {
-  position: relative;
-  z-index: 2;
-  font-family: var(--serif);
-  font-size: clamp(32px, 3.6vw, 48px);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.92);
-  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
-}
-
-.poster-bottom {
-  position: relative;
-  z-index: 2;
-  color: #fff;
-}
-
-/* Full-Bleed Cinema Poster Above the Fold */
+/* Full-Bleed Cinema Poster Above the Fold (Single-Plate Hall) */
 .cinema-hall-wrap {
   width: 100%;
   margin: 0;
@@ -1481,7 +1621,6 @@ body,
   letter-spacing: 0.14em;
 }
 
-/* Layer 2: Giant Centered White Sans-Serif Wordmark Behind Portrait */
 .cinema-giant-wordmark {
   position: absolute;
   top: 50%;
@@ -1501,7 +1640,6 @@ body,
   animation: wordmarkReveal 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Layer 3: Centered Crisp B&W Vertical Portrait ON TOP of Wordmark */
 .cinema-portrait-frame {
   position: relative;
   z-index: 4;
@@ -1550,7 +1688,6 @@ body,
   opacity: 0.85;
 }
 
-/* Three Minimal Bottom Anchors */
 .cinema-bottom-bar {
   position: absolute;
   left: 0;
@@ -1731,7 +1868,7 @@ body,
   color: #23201d;
 }
 
-/* ===== Scene 05: Museum Souvenirs Exhibition Plinth (1:1 image_9b9269) ===== */
+/* ===== Scene 05: Museum Souvenirs Exhibition Plinth ===== */
 .gifts-scene {
   min-height: 100vh;
   padding: 84px clamp(16px, 4vw, 48px) 72px;
@@ -1776,7 +1913,6 @@ body,
   position: relative;
 }
 
-/* Left: Perforated Gold-Border Cream Ticket */
 .souvenir-ticket {
   background: #f9f3e6;
   border: 1.5px solid #b59553;
@@ -1897,7 +2033,6 @@ body,
   gap: 10px;
 }
 
-/* Center: Matte Black-Gold {MBTI}Coach Collector Card */
 .souvenir-coach-card {
   background: linear-gradient(135deg, #24211d 0%, #151311 55%, #282219 100%);
   border: 1.5px solid #c5a363;
@@ -2021,7 +2156,6 @@ body,
   color: #fff;
 }
 
-/* Right: 3-Layer Fanned Awakening Card Stack */
 .souvenir-stack-wrap {
   padding: 8px 6px 0;
   justify-content: space-between;
@@ -2122,13 +2256,6 @@ body,
   color: var(--ink-soft);
 }
 
-.souvenir-slot-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
 .souvenir-slot-btn {
   width: 100%;
 }
@@ -2143,38 +2270,93 @@ body,
   margin-bottom: 12px;
 }
 
-/* Bottom Invite Card with Crimson Left Bar */
+/* Bottom Invite Banner — Multi-Platform Social Sharing */
 .invite-banner {
   margin-top: 24px;
   background: var(--paper);
   border: 1px solid var(--line-strong);
   border-left: 5px solid #b6261e;
-  padding: 22px 26px;
+  padding: 24px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.invite-banner-top {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .invite-banner-title {
   margin: 0;
   font-family: var(--serif);
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 700;
   color: #1e1b18;
 }
 
 .invite-banner-desc {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   font-size: 13px;
   color: var(--ink-soft);
 }
 
-.invite-banner-actions {
+.invite-share-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
+}
+
+.share-platform-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+}
+
+.share-platform-btn:hover {
+  border-color: var(--ink);
+  background: var(--stone);
+  transform: translateY(-1px);
+}
+
+.share-quiet-link {
+  background: none;
+  border: 0;
+  padding: 6px 4px;
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.share-quiet-link:hover {
+  color: var(--ink);
+}
+
+.share-copy-preview {
+  background: #f4f0e8;
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+  white-space: pre-wrap;
+  margin-bottom: 14px;
 }
 
 @media (max-width: 1080px) {
@@ -2183,6 +2365,13 @@ body,
   }
   .souvenir-card-surface {
     min-height: 320px;
+  }
+  .cinema-wall-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cinema-wall-item.is-offset-mid,
+  .cinema-wall-item.is-offset-low {
+    margin-top: 0;
   }
 }
 
@@ -2203,7 +2392,8 @@ body,
   .dossier-row { grid-template-columns: 1fr; gap: 6px; }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .cinema-wall-grid { grid-template-columns: 1fr; }
   .box-composer { flex-direction: column; }
   .museum-brand-text { display: none; }
   .mbti-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
