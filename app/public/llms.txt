@@ -1,22 +1,29 @@
-# 她觉醒博物馆（女性觉醒线上博物馆）
+# 女性觉醒博物馆 · Women's Awakening Museum
 
-> 124 位女性榜样 × 16 种 MBTI 人格 × 5 大核心展厅
+> An open, free bilingual digital exhibition curating verified women pioneers, a 24-question Resonance Wall, a dual-mode MBTI Coach, and 365 daily awakening cards.
 
-本站是一个开放的公益项目，通过 MBTI 人格类型连接女性榜样的思维方法与认知体系，提供人物资料整理、问题雷达、五大展厅与每日觉醒卡片，帮助访客找到适合自己的成长路径。当前免费开放，不设注册、登录、付费订阅与在线收款。
+## Canonical URL & Repository
+- Website: https://awakening.mangofolio.com/
+- Source Code: https://github.com/lj22503/women-awakening-museum
 
-运营者：燃冰
-联系邮箱：lj22503@qq.com
-GitHub 仓库：https://github.com/lj22503/women-awakening-museum
+## Five Interactive Scenes
+1. **01 Entry (入场)**: Full-bleed three-column cinema poster triptych featuring real historical women pioneers, quick shuffle, and a 5-round personality resonance mini-quiz.
+2. **02 Resonance Wall (共鸣墙)**: 24 bilingual questions grouped by life stage (`20s`, `30s`, `40s`, `50+`). Visitors can submit new questions with client-side similarity deduplication and optional GitHub Issue submission.
+3. **03 Solutions & Dialogue Desk (解法与对话)**: Side-by-side pioneer dialogue grounded strictly in verified archive notes (zero fabricated quotes) paired with a dual-mode `{MBTI}Coach` (`Coach` reflective questioning mode vs. `Advisor` concrete options mode).
+4. **04 Portrait Gallery (肖像长廊)**: Asymmetric cinema-poster exhibition wall filterable by temperament (`NT`, `NF`, `SJ`, `SP`), opening into `100vh` monochromatic fullscreen halls with kinetic typography and a warm cream five-row dossier.
+5. **05 Museum Souvenirs (馆藏纪念品)**: Three take-home gifts — perforated admission stub ticket, matte black-gold `{MBTI}Coach` card with portable `SKILL.md` export, and a 3-layer fanned daily awakening card stack with streak check-in.
 
-## 主要页面
+## Five Living Methodology Halls (五大方法论展厅)
+- 思维方法 (Thinking)
+- 认知体系 (Cognition)
+- 行动策略 (Strategy)
+- 代表作品 (Key Works)
+- 影响力 (Impact)
 
-- [首页](https://awakening.mangofolio.com/)：问题雷达、MBTI 人格画廊、五大核心展厅、今日觉醒卡片与动态数据墙
-- [联系我们](https://awakening.mangofolio.com/contact/)：邮箱、微信与 GitHub 反馈入口
-- [用户协议](https://awakening.mangofolio.com/terms/)：服务范围、免费公益口径、内容使用边界与开源许可
-- [隐私政策](https://awakening.mangofolio.com/privacy/)：本地存储键名、第三方资源与统计脚本说明
-- [robots.txt](https://awakening.mangofolio.com/robots.txt)
-- [sitemap.xml](https://awakening.mangofolio.com/sitemap.xml)
+## Privacy & Grounding Commitments
+- **Zero fabricated historical quotes**: Replies only cite verified biography notes provided in the archive context.
+- **Portable `SKILL.md` export**: Visitors can copy or download `{mbti}-coach-SKILL.md` for use with any local or personal AI agent.
+- **Memory-only BYOK**: Optional user-supplied API keys live strictly in JS runtime memory; they are never stored in `localStorage`, `sessionStorage`, or sent to museum servers.
 
-## 内容边界
-
-本站内容属于人物资料整理与成长方法参考，不是心理诊断、医疗、法律、投资等专业意见，也不构成职业、学业或人生结果承诺。MBTI 类型仅供自我探索，不作为招聘、评估或诊断依据。
+## Languages
+- Simplified Chinese (`zh-CN`) and English (`en`).

@@ -1,224 +1,113 @@
-# 女性觉醒博物馆 🦋
+# 女性觉醒博物馆 / Women's Awakening Museum
 
-> 124 位女性榜样 × 16 种 MBTI 人格 × 5 大核心展厅
+> 你现在的纠结，有人已经走过。  
+> *Whatever tangle you're standing in, someone has already walked through it.*
 
-一个互动式线上博物馆，通过 MBTI 人格类型连接女性榜样的思维方法与认知体系，帮助现代女性找到属于自己的成长路径。
+在线访问：**[https://awakening.mangofolio.com/](https://awakening.mangofolio.com/)**
 
-**🌐 在线访问**: [[awakening.mangofolio.com](https://awakening.mangofolio.com)]  
-**📱 移动端**: 完全响应式设计
-
----
-
-## ✨ 核心功能
-
-### 🎯 问题雷达
-八大维度问题卡片，直击现代女性的核心困惑：
-- 职业发展、亲密关系、自我认知、社会期待...
-- 每个问题关联多位女性榜样的解决方案
-
-### 👥 MBTI 人格画廊
-16 种人格类型，每种 5–12 位女性榜样：
-- **INTJ 建筑师型**: 简·奥斯汀、J.K.罗琳、谷爱凌
-- **INTP 逻辑学家型**: 玛丽·居里、汉娜·阿伦特...
-- 每个人格都有详细的特质分析和行动建议
-
-### 🏛️ 五大核心展厅
-1. **思维方法厅** - 她们如何思考问题
-2. **认知体系厅** - 她们的世界观与价值观
-3. **行动策略厅** - 她们的具体实践方法
-4. **作品展示厅** - 她们的代表作与成就
-5. **影响力厅** - 她们对世界的改变
-
-### 📅 今日觉醒卡片
-每日一张行动建议卡片：
-- 来自女性榜样的原话或方法论
-- 可立即执行的小行动
-- 累计你的觉醒天数
-
-### 📊 动态数据墙
-实时展示博物馆数据：
-- 收录女性榜样数量
-- 覆盖人格类型
-- 用户觉醒天数统计
+**女性觉醒博物馆**是一座面向当代女性的数字策展与对话博物馆。这里以 8 位真实女性先驱的生命档案为线索，串联 24 枚双语人生议题、MBTI 书信式教练对话、电影海报式单色肖像展厅与可带走的个人纪念礼，陪你在真实先驱的目光里重新定位自己。
 
 ---
 
-## 🛠️ 技术栈
+## 核心展区 / Five Interactive Scenes
 
-| 类别 | 技术 |
-|------|------|
-| 框架 | React 19 + TypeScript |
-| 构建 | Vite |
-| 样式 | Tailwind CSS |
-| 组件 | shadcn/ui (60+ 组件) |
-| 动画 | Framer Motion |
-| 字体 | @fontsource (Newsreader, Inter, Bebas Neue) |
-| 图标 | Lucide React |
-
-### 核心依赖
-```json
-{
-  "react": "^19.2.0",
-  "framer-motion": "^12.34.3",
-  "tailwindcss": "^3.4.19",
-  "lucide-react": "^0.562.0"
-}
-```
+| 场景 | 名称 | 核心体验 |
+| :--- | :--- | :--- |
+| **01** | **入场 · Entrance** | 全屏 `100vh` 三联画先驱海报，每次进馆随机遇见三位女性先驱；支持 `中 / EN` 实时双语切换与悬浮导航。 |
+| **02** | **问题墙 · Resonance Wall** | 24 枚双语共鸣胶囊（按 `20s / 30s / 40s / 50+` 分层），支持关键词相似合并、投下自己的问题，并可通过 GitHub Issue 提交共创议题。 |
+| **03** | **解法与对话 · Solutions & Dialogue Desk** | 承接问题墙所选议题，提供双栏体验：左侧与匹配先驱对话，右侧与 `{MBTI}Coach` 对话（支持 **教练模式 / 顾问模式** 切换）。 |
+| **04** | **肖像长廊 · Portrait Gallery** | 温润米白展墙（`#F5F3EE`）的非对称电影海报索引，支持气质筛选（`NT / NF / SJ / SP`）；点入即进入无边框 `100vh` 单色全屏展厅与下方五行档案。 |
+| **05** | **领礼 · Museum Souvenirs** | 暖沙展台（`#DED8CE`）三件等高纪念礼：**打孔入馆票根**、**黑金 `{MBTI}Coach` 卡**（下载专属 `SKILL.md` / 配置本地 BYOK Key）、**三层扇形觉醒卡叠**（支持打卡与社交海报分享）。 |
 
 ---
 
-## 🚀 本地运行
+## 五大生命方法论展厅 / Five Living Methodology Halls
 
-### 环境要求
-- Node.js 18+ 
-- npm 或 pnpm
+每位先驱的档案均按以下五个维度结构化策展，严格基于可验证的真实生平与公开著作：
 
-### 快速开始
+1. **思维方法** — 她如何拆解困境、形成判断与提出问题
+2. **认知体系** — 她看待自我、世界与价值秩序的核心框架
+3. **行动策略** — 可迁移到当下的具体抉择与实践路径
+4. **代表作品** — 经过时间检验的著作、研究、判决或创作
+5. **影响力** — 她为后来者留下的制度、知识或文化坐标
+
+### 馆藏主展厅先驱（8 位真实女性）
+Ruth Bader Ginsburg (`INTJ`) · Marie Curie (`INTJ`) · Virginia Woolf (`INFP`) · Tu Youyou (`ISTJ`) · Ada Lovelace (`ENTP`) · Toni Morrison (`INFJ`) · Jane Goodall (`INFJ`) · Grace Hopper (`ENTJ`)
+
+---
+
+## 隐私优先的双模式 AI / Privacy-First AI Design
+
+- **默认零成本馆藏模式（`馆藏精选回应`）**：开箱即用，访客无需配置任何 API Key 即可完整体验全部 5 个展区；服务端 `/api/docent` 默认通过 `ENABLE_SERVER_DOCENT=true` 闸门关闭，避免任何未授权的服务端 Key 消耗。
+- **专属 `SKILL.md` 导出**：在场景 05 一键下载 `{mbti}-coach-SKILL.md`，可导入你自己的常用 AI 工具延续深度对话。
+- **严格纯内存 BYOK**：访客在场景 05 主动填入的 Gemini / OpenAI 兼容 API Key **仅保存在浏览器 JS 内存中**，零 `localStorage` / `sessionStorage` / Cookie 写入，不经过本项目服务器记录，点击清除或刷新页面即刻销毁。
+
+---
+
+## 社交分享 / Social Sharing
+
+在场景 05 底部支持多渠道分享：
+- **纯前端 Canvas PNG 海报下载**（`生成分享海报 (PNG)`）
+- **系统原生分享**（`navigator.share`）
+- **微博 / X (Twitter)** 快捷分享
+- **微信 / 小红书** 分享引导弹窗与复制链接
+
+---
+
+## SEO & GEO 优化
+
+- `app/index.html`：双语 `<title>`、`description`、`keywords`、`canonical`、`hreflang`、完整 Open Graph / Twitter Card 及 Schema.org `@graph` JSON-LD（`WebSite` / `Museum` / `FAQPage`）。
+- `app/public/robots.txt`：对搜索引擎及主流 AI 检索爬虫友好开放，并指向 Sitemap。
+- `app/public/sitemap.xml`：标准站点地图（`https://awakening.mangofolio.com/`）。
+- `app/public/llms.txt`：面向大语言模型与 AI 搜索的结构化双语馆藏说明。
+
+---
+
+## 参与共创问题墙 / Contributing Questions
+
+欢迎通过 [GitHub Issues](https://github.com/lj22503/women-awakening-museum/issues) 提交你最想问先驱的人生纠结：
+1. 在 Issue 中写明问题（中文/英文）、年龄段（`20s / 30s / 40s / 50+`）与背景标签。
+2. 审核合并后将并入 `app/src/data/questions.ts`，在问题墙中与所有访客共鸣。
+
+---
+
+## 技术栈与本地开发 / Tech Stack & Local Development
+
+- **前端**：React + TypeScript + Vite
+- **部署**：Vercel（静态构建 + 可选 Serverless Function `app/api/docent.ts`）
 
 ```bash
-# 1. 进入项目目录
-cd women-awakening-museum/app
-
-# 2. 安装依赖
+cd app
 npm install
-
-# 3. 启动开发服务器
 npm run dev
-
-# 4. 访问 http://localhost:5173
 ```
 
-### 构建生产版本
+构建生产包：
 
 ```bash
-# 构建
+cd app
 npm run build
-
-# 预览构建结果
-npm run preview
-```
-
-构建产物在 `app/dist/` 目录，可部署到任意静态托管服务。
-
----
-
-## 📦 部署方案
-
-**正式站点**：`https://awakening.mangofolio.com`（当前由 GitHub Pages 提供服务，自定义域名已解析到 GitHub Pages，线上响应头为 `Server: GitHub.com`）。
-推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动构建 `app/dist` 并发布，正式域名与 `https://<用户名>.github.io/women-awakening-museum/` 同步生效。
-> 提示：Vite 的 `base` 为 `./`，图片路径统一经 `getImageUrl()` 解析，因此在根域名与子路径下均可正常加载。
-
-### 方案 1: GitHub Pages（正式 / 当前线上）
-推送到 `main` 分支即自动部署，无需手动操作。工作流：`Deploy to GitHub Pages (备用)`（历史命名，现为正式发布通道）。
-
-### 方案 2: 任意静态托管
-将 `app/dist/` 目录上传到 Netlify、Cloudflare Pages、Vercel、Surge.sh 或自建 Nginx/Apache 均可。
-根目录 `vercel.json` 保留了 Vercel 构建命令与产物目录（`app/dist`）配置，属于历史/备用配置，当前线上并未由 Vercel 服务。
-
----
-
-## 📁 项目结构
-
-```
-female-role-models/
-├── app/                    # React 应用源码
-│   ├── src/
-│   │   ├── components/     # 可复用组件
-│   │   ├── sections/       # 页面区块组件
-│   │   ├── data/           # 数据结构定义
-│   │   ├── hooks/          # 自定义 Hooks
-│   │   └── lib/            # 工具函数
-│   ├── public/
-│   │   └── images/         # 女性榜样图片
-│   ├── dist/               # 构建产物
-│   └── package.json
-├── images/                 # 原始图片资源
-├── tech-spec.md            # 技术规格文档
-└── README.md               # 本文件
 ```
 
 ---
 
-## 🎨 设计亮点
+## Vercel 部署配置（Option A）
 
-### 动画系统
-- **页面加载序列**: 2200ms 分层动画
-- **滚动淡入**: 元素进入视口时触发
-- **数字计数**: 弹簧动画效果
-- **Stagger 子元素**: 依次出现的卡片动画
+仓库根目录 `vercel.json` 已与 `Root Directory = app` 对齐：
 
-### 响应式设计
-- 移动端优先
-- 断点：sm(640px) / md(768px) / lg(1024px) / xl(1280px)
-- 完全适配手机、平板、桌面
+| 配置项 | 值 |
+| :--- | :--- |
+| **Root Directory** | `app` |
+| **Install Command** | `npm install` |
+| **Build Command** | `npm run build` |
+| **Output Directory** | `dist` |
 
-### 性能优化
-- 图片懒加载
-- 代码分割
-- GPU 加速动画
-- 字体本地加载
+可选环境变量（仅当你希望主动开放服务端导览接口时配置）：
+- `ENABLE_SERVER_DOCENT=true`
+- `GEMINI_API_KEY=<your-gemini-api-key>`
 
 ---
 
-## 📊 数据规模
+## License
 
-| 类型 | 数量 |
-|------|------|
-| 女性榜样 | 124 位 |
-| MBTI 人格 | 16 种 |
-| 觉醒行动卡 | 100 张 |
-| 问题维度 | 8 个 |
-| 核心展厅 | 5 个 |
-| UI 组件 | 60+ 个 |
-
-### 收录的部分女性榜样
-- **文学家**: 简·奥斯汀、弗吉尼亚·伍尔夫、玛格丽特·阿特伍德
-- **科学家**: 玛丽·居里、康多莉扎·赖斯
-- **社会活动家**: 马拉拉、米歇尔·奥巴马、格蕾塔·桑伯格
-- **艺术家**: 弗里达·卡罗、可可·香奈儿、奥普拉·温弗瑞
-- **中国女性**: 谷爱凌、张桂梅、李雪琴、余秀华...
-
----
-
-## 🤝 贡献指南
-
-欢迎提交 Issue 和 Pull Request：
-
-1. Fork 本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启 Pull Request
-
----
-
-## 📝 更新日志
-
-### 2026-03-17
-- ✅ 新增 FloatingActionButton 组件
-- ✅ 清理 Windows 系统文件 (554 个)
-- ✅ 优化文件权限
-- ✅ 更新技术规格文档
-
-### 2026-03-14
-- ✅ 完成 50+ 位女性榜样数据录入
-- ✅ 实现 16 种 MBTI 人格画廊
-- ✅ 五大展厅核心功能开发完成
-
----
-
-## 📄 许可证
-
-MIT License - 详见 LICENSE 文件
-
----
-
-## 🔗 相关链接
-
-- [一人 CEO Skills 仓库](https://github.com/lj22503/one-person-ceo-skills)
-- [技术规格文档](./tech-spec.md)
-- [更新记录](./UPDATE-SUMMARY.md)
-
----
-
-**🦋 一人 CEO，不是一个人干所有事，是用工具和 AI，放大个人能力。**
+本项目采用 [MIT License](./LICENSE) 开源。
