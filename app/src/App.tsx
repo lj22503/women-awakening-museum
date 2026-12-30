@@ -28,6 +28,10 @@ import {
   getTicketDateInfo,
   renderExhibitionTicketBlob,
 } from './lib/exhibitionTicket';
+import {
+  loadFilteredArchivePioneers,
+  type ArchivePioneer,
+} from './lib/archiveLoader';
 import './App.css';
 
 type SceneId = 'hero' | 'wall' | 'salon' | 'gallery' | 'gifts';
@@ -369,6 +373,7 @@ const PILL_ROTATIONS = [-4, 2, -2, 3, -5, 1, -3, 4];
 const STORAGE_KEY_CUSTOM_QS = 'wam_custom_questions_v2';
 const STORAGE_KEY_COUNTS = 'wam_resonance_counts_v2';
 const CANONICAL_SITE_URL = 'https://awakening.mangofolio.com/';
+const ARCHIVE_PAGE_SIZE = 20;
 
 function safeReadJson<T>(key: string, fallback: T): T {
   try {
@@ -509,14 +514,19 @@ function PioneerChipAvatar({ figure }: { figure: FigureProfile }) {
 export default function App() {
   const [scene, setScene] = useState<SceneId>('hero');
   const [lang, setLang] = useState<Lang>('zh');
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
-  // Hero default triptych
+  // Hero triptych (desktop) + auto-advancing horizontal carousel (mobile)
   const [heroFigures, setHeroFigures] = useState<FigureProfile[]>(() => [
     FLAGSHIP_FIGURES[0],
     FLAGSHIP_FIGURES[1],
     FLAGSHIP_FIGURES[2],
   ]);
   const [heroSeed, setHeroSeed] = useState(1);
+  const [heroSlideIdx, setHeroSlideIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const heroTouchStartX = useRef<number | null>(null);
+
   const [showQuiz, setShowQuiz] = useState(false);
   const [showMbtiPicker, setShowMbtiPicker] = useState(false);
   const [quizStep, setQuizStep] = useState(0);
@@ -553,11 +563,14 @@ export default function App() {
   const figEndRef = useRef<HTMLDivElement | null>(null);
   const coachEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Scene 04
+  // Scene 04: Flagship 8 + Full Filtered Archive
   const [temperamentFilter, setTemperamentFilter] = useState<TemperamentFilter>('all');
   const [activeGalleryFigure, setActiveGalleryFigure] = useState<FigureProfile | null>(null);
   const [wordmarkSeed, setWordmarkSeed] = useState(1);
   const [savedPlateIds, setSavedPlateIds] = useState<string[]>([]);
+  const [archiveQuery, setArchiveQuery] = useState('');
+  const [archiveFilter, setArchiveFilter] = useState<TemperamentFilter>('all');
+  const [archiveVisibleCount, setArchiveVisibleCount] = useState(ARCHIVE_PAGE_SIZE);
 
   // Scene 05
   const [ticketFigureId, setTicketFigureId] = useState<string | null>(null);
@@ -583,6 +596,38 @@ export default function App() {
 
   const canNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  // Full Archive dynamically loaded from repo `app/src/data/personalities*.ts`
+  // Strictly filters out removed male/fictional entries & deduplicates by name
+  const fullArchive = useMemo<ArchivePioneer[]>(() => {
+    const seeds: ArchivePioneer[] = FLAGSHIP_FIGURES.map((f) => ({
+      id: f.id,
+      name: f.nameZh,
+      nameEn: f.nameEn,
+      mbti: f.mbti,
+      temperament: f.temperament,
+      field: f.fieldZh,
+      era: f.era,
+      bio: f.bioZh,
+      works: f.chaptersZh[3],
+    }));
+    return loadFilteredArchivePioneers(seeds);
+  }, []);
+
+  const filteredArchive = useMemo(() => {
+    const q = archiveQuery.trim().toLowerCase();
+    return fullArchive.filter((entry) => {
+      if (archiveFilter !== 'all' && entry.temperament !== archiveFilter) return false;
+      if (!q) return true;
+      const hay = `${entry.name} ${entry.nameEn || ''} ${entry.mbti} ${entry.field} ${entry.bio} ${entry.works || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [fullArchive, archiveQuery, archiveFilter]);
+
+  const displayedArchive = useMemo(
+    () => filteredArchive.slice(0, archiveVisibleCount),
+    [filteredArchive, archiveVisibleCount]
+  );
 
   const allQuestions = useMemo(
     () =>
@@ -616,7 +661,6 @@ export default function App() {
 
   const activeFigure = deskPair[activeSlot];
 
-  // Exhibition ticket figure defaults to the pioneer visited in Scene 04 or Scene 03
   const ticketFigure = useMemo(() => {
     if (ticketFigureId) {
       const picked = FLAGSHIP_FIGURES.find((f) => f.id === ticketFigureId);
@@ -698,6 +742,15 @@ export default function App() {
     [shareMessage, shareUrl]
   );
 
+  // Mobile hero auto-advancing carousel every 4.2s (pauses on touch/hover)
+  useEffect(() => {
+    if (scene !== 'hero' || heroPaused) return;
+    const timer = window.setInterval(() => {
+      setHeroSlideIdx((prev) => (prev + 1) % 3);
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, [scene, heroPaused, heroSeed]);
+
   useEffect(() => {
     if (scene !== 'wall' || filteredQuestions.length === 0) return;
     const timer = window.setTimeout(() => {
@@ -715,6 +768,12 @@ export default function App() {
     coachEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [coachMessages, isSendingCoach]);
 
+  function navigateToScene(next: SceneId) {
+    setScene(next);
+    setShowMobileMenu(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function openDeskWithQuestion(q: CuratedQuestion) {
     setSelectedQuestionId(q.id);
     const figIdx = FLAGSHIP_FIGURES.findIndex((f) => f.id === q.roleModelId);
@@ -726,7 +785,7 @@ export default function App() {
     setFigureMessages([]);
     setCoachMessages([]);
     setCoachNotice('');
-    setScene('salon');
+    navigateToScene('salon');
   }
 
   function openDeskWithFigure(fig: FigureProfile) {
@@ -739,7 +798,31 @@ export default function App() {
     setFigureMessages([]);
     setCoachMessages([]);
     setCoachNotice('');
-    setScene('salon');
+    navigateToScene('salon');
+  }
+
+  function openDeskFromArchive(entry: ArchivePioneer) {
+    const flagshipMatch = FLAGSHIP_FIGURES.find(
+      (f) => f.id === entry.id || f.nameZh === entry.name
+    );
+    if (flagshipMatch) {
+      openDeskWithFigure(flagshipMatch);
+      return;
+    }
+    setSelectedMbti(entry.mbti);
+    setActiveHallTab(0);
+    setFigureMessages([
+      {
+        role: 'assistant',
+        content:
+          lang === 'zh'
+            ? `（馆藏名录 · ${entry.name} · ${entry.mbti}）${entry.era ? `${entry.era} · ` : ''}${entry.field ? `${entry.field}。` : ''}${entry.bio}${entry.works ? `\n代表作品：${entry.works}` : ''}`
+            : `(Archive · ${entry.name} · ${entry.mbti}) ${entry.bio}`,
+      },
+    ]);
+    setCoachMessages([]);
+    setCoachNotice('');
+    navigateToScene('salon');
   }
 
   function handleCycleQuestion() {
@@ -765,7 +848,7 @@ export default function App() {
     setQuizLetters([]);
     setQuizStep(0);
     setShowQuiz(false);
-    setScene('salon');
+    navigateToScene('salon');
   }
 
   function handleShuffleHero() {
@@ -775,7 +858,26 @@ export default function App() {
         prev.map((p) => p.id)
       )
     );
+    setHeroSlideIdx(0);
     setHeroSeed((s) => s + 1);
+  }
+
+  function handleHeroTouchStart(e: React.TouchEvent) {
+    setHeroPaused(true);
+    heroTouchStartX.current = e.touches[0]?.clientX ?? null;
+  }
+
+  function handleHeroTouchEnd(e: React.TouchEvent) {
+    const startX = heroTouchStartX.current;
+    const endX = e.changedTouches[0]?.clientX ?? null;
+    if (startX !== null && endX !== null) {
+      const delta = endX - startX;
+      if (Math.abs(delta) > 40) {
+        setHeroSlideIdx((prev) => (delta < 0 ? (prev + 1) % 3 : (prev + 2) % 3));
+      }
+    }
+    heroTouchStartX.current = null;
+    window.setTimeout(() => setHeroPaused(false), 3000);
   }
 
   function handleRandomSpotlight() {
@@ -1064,6 +1166,14 @@ export default function App() {
     }
   }
 
+  const navItems: Array<[SceneId, string]> = [
+    ['hero', lang === 'zh' ? '01 入场' : '01 Entry'],
+    ['wall', lang === 'zh' ? '02 问题墙' : '02 Wall'],
+    ['salon', lang === 'zh' ? '03 解法与对话' : '03 Dialogue'],
+    ['gallery', lang === 'zh' ? '04 肖像长廊' : '04 Gallery'],
+    ['gifts', lang === 'zh' ? '05 领礼' : '05 Gifts'],
+  ];
+
   const figureStarters =
     lang === 'zh'
       ? ['怎么用到日常', '核心方法论', '今天练一句']
@@ -1087,7 +1197,7 @@ export default function App() {
       {/* Floating Translucent Glass Header — suppressed inside Scene 04 fullscreen hall */}
       {!isFullscreenHall && (
         <header className={`museum-nav ${isDarkNav ? 'is-glass-dark' : 'is-glass-light'}`}>
-          <button type="button" className="museum-brand" onClick={() => setScene('hero')}>
+          <button type="button" className="museum-brand" onClick={() => navigateToScene('hero')}>
             <span className="museum-brand-slash">/</span>
             <span className="museum-brand-text">
               {lang === 'zh' ? '女性觉醒博物馆' : 'Awakening Museum'}
@@ -1096,20 +1206,12 @@ export default function App() {
 
           <div className="museum-nav-center">
             <nav className="museum-pill-track" aria-label="Museum scenes">
-              {(
-                [
-                  ['hero', lang === 'zh' ? '01 入场' : '01 Entry'],
-                  ['wall', lang === 'zh' ? '02 问题墙' : '02 Wall'],
-                  ['salon', lang === 'zh' ? '03 解法与对话' : '03 Dialogue'],
-                  ['gallery', lang === 'zh' ? '04 肖像长廊' : '04 Gallery'],
-                  ['gifts', lang === 'zh' ? '05 领礼' : '05 Gifts'],
-                ] as Array<[SceneId, string]>
-              ).map(([id, label]) => (
+              {navItems.map(([id, label]) => (
                 <button
                   key={id}
                   type="button"
                   className={`museum-tab ${scene === id ? 'is-active' : ''}`}
-                  onClick={() => setScene(id)}
+                  onClick={() => navigateToScene(id)}
                 >
                   {label}
                 </button>
@@ -1128,18 +1230,97 @@ export default function App() {
             <button
               type="button"
               className="nav-pill-btn"
-              onClick={() => setScene('salon')}
+              onClick={() => navigateToScene('salon')}
             >
               {lang === 'zh' ? `${currentMbtiMeta.code}Coach 陪逛中` : `${currentMbtiMeta.code}Coach`}
+            </button>
+          </div>
+
+          <div className="museum-mobile-actions">
+            <button
+              type="button"
+              className="nav-pill-btn"
+              onClick={() => setLang((prev) => (prev === 'zh' ? 'en' : 'zh'))}
+            >
+              {lang === 'zh' ? '中/EN' : 'EN/中'}
+            </button>
+            <button
+              type="button"
+              className="nav-pill-btn"
+              aria-expanded={showMobileMenu}
+              aria-label="Open menu"
+              onClick={() => setShowMobileMenu((prev) => !prev)}
+            >
+              {showMobileMenu ? (lang === 'zh' ? '收起' : 'Close') : (lang === 'zh' ? '菜单' : 'Menu')}
             </button>
           </div>
         </header>
       )}
 
-      {/* Scene 01: Full-Bleed 100vh Triptych */}
+      {/* Mobile Navigation Drawer */}
+      {showMobileMenu && !isFullscreenHall && (
+        <div className="mobile-menu-backdrop" onClick={() => setShowMobileMenu(false)}>
+          <nav
+            className="mobile-menu-sheet"
+            aria-label="Mobile menu"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {navItems.map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`mobile-menu-item ${scene === id ? 'is-active' : ''}`}
+                onClick={() => navigateToScene(id)}
+              >
+                <span>{label}</span>
+                <span>→</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              className="mobile-menu-coach"
+              onClick={() => navigateToScene('salon')}
+            >
+              {lang === 'zh'
+                ? `${currentMbtiMeta.code}Coach 陪逛中 · 点击进入对话`
+                : `${currentMbtiMeta.code}Coach · Open Dialogue`}
+            </button>
+          </nav>
+        </div>
+      )}
+
+      {/* Scene 01: Full-Bleed 100vh Triptych (Desktop) + Auto Carousel (Mobile) */}
       {scene === 'hero' && (
-        <section className="hero-stage scene-animate" key={`hero-${heroSeed}`}>
-          <div className="monolith-grid">
+        <section
+          className="hero-stage scene-animate"
+          key={`hero-${heroSeed}`}
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+          onTouchStart={handleHeroTouchStart}
+          onTouchEnd={handleHeroTouchEnd}
+        >
+          <div className="hero-mobile-dots" role="tablist" aria-label="Featured pioneers">
+            {heroFigures.map((fig, idx) => (
+              <button
+                key={fig.id}
+                type="button"
+                role="tab"
+                aria-selected={heroSlideIdx === idx}
+                aria-label={lang === 'zh' ? fig.nameZh : fig.nameEn}
+                className={`hero-dot-btn ${heroSlideIdx === idx ? 'is-active' : ''}`}
+                onClick={() => setHeroSlideIdx(idx)}
+              />
+            ))}
+          </div>
+
+          <div
+            className="monolith-grid"
+            style={
+              typeof window !== 'undefined' && window.innerWidth <= 768
+                ? { transform: `translateX(-${heroSlideIdx * 33.3333}%)` }
+                : undefined
+            }
+          >
             {heroFigures.map((fig, idx) => (
               <button
                 key={`${fig.id}-${heroSeed}`}
@@ -1198,13 +1379,13 @@ export default function App() {
 
             <div className="hero-right-caption">
               {lang === 'zh'
-                ? '150 位真实女性 · 16 型人格 · 365 日觉醒卡'
-                : '150 Real Women · 16 MBTI · 365 Daily Cards'}
+                ? `${fullArchive.length} 位真实女性 · 16 型人格 · 365 日觉醒卡`
+                : `${fullArchive.length} Real Women · 16 MBTI · 365 Daily Cards`}
             </div>
           </div>
 
           <footer className="hero-dock">
-            <button type="button" className="dock-enter-btn" onClick={() => setScene('wall')}>
+            <button type="button" className="dock-enter-btn" onClick={() => navigateToScene('wall')}>
               {lang === 'zh' ? '入场' : 'Enter'}
             </button>
             <div className="hero-dock-links">
@@ -1219,10 +1400,10 @@ export default function App() {
               >
                 01 {lang === 'zh' ? '先认识自己' : 'Meet Yourself'}
               </button>
-              <button type="button" className="dock-link" onClick={() => setScene('wall')}>
+              <button type="button" className="dock-link" onClick={() => navigateToScene('wall')}>
                 02 {lang === 'zh' ? '问题墙' : 'Problem Wall'}
               </button>
-              <button type="button" className="dock-link" onClick={() => setScene('gallery')}>
+              <button type="button" className="dock-link" onClick={() => navigateToScene('gallery')}>
                 03 {lang === 'zh' ? '肖像长廊' : 'Portrait Gallery'}
               </button>
             </div>
@@ -1621,7 +1802,7 @@ export default function App() {
                           type="button"
                           className="share-quiet-link"
                           style={{ padding: 0, fontSize: 11 }}
-                          onClick={() => setScene('gifts')}
+                          onClick={() => navigateToScene('gifts')}
                         >
                           {lang === 'zh'
                             ? '去 05 带走专属 SKILL.md 或填入你自己的 Key（仅存内存）'
@@ -1635,10 +1816,10 @@ export default function App() {
             </div>
 
             <div className="desk-bottom-actions">
-              <button type="button" className="btn-primary" onClick={() => setScene('gallery')}>
+              <button type="button" className="btn-primary" onClick={() => navigateToScene('gallery')}>
                 {lang === 'zh' ? '继续去逛完整肖像长廊 →' : 'Explore Portrait Gallery →'}
               </button>
-              <button type="button" className="btn-crimson" onClick={() => setScene('gifts')}>
+              <button type="button" className="btn-crimson" onClick={() => navigateToScene('gifts')}>
                 {lang === 'zh' ? '结束观展 · 领三件礼物 →' : 'Finish Visit · Claim Gifts →'}
               </button>
             </div>
@@ -1646,7 +1827,7 @@ export default function App() {
         </section>
       )}
 
-      {/* Scene 04: Cinema-Poster Exhibition Wall + Fullscreen Single-Plate Hall */}
+      {/* Scene 04: 2-Column Mobile Cinema Poster Grid + Full Pioneer Archive */}
       {scene === 'gallery' && (
         <section
           className={`gallery-scene scene-animate ${isFullscreenHall ? 'is-fullscreen-hall' : ''}`}
@@ -1662,8 +1843,8 @@ export default function App() {
                   </h1>
                   <p className="gallery-subtitle">
                     {lang === 'zh'
-                      ? '八幅色域电影海报，记录八种穿透时代的清醒与定力。点击任意一幅，推开她的全屏单色展厅。'
-                      : 'Eight color-field cinema posters honoring distinct ways of seeing and standing firm. Select any plate to enter her fullscreen hall.'}
+                      ? '八幅色域电影海报，记录八种穿透时代的清醒与定力。向下滑动可检索馆藏全部人物名录。'
+                      : 'Eight color-field cinema posters honoring distinct ways of seeing. Scroll down to browse the full pioneer archive.'}
                   </p>
                 </div>
 
@@ -1731,6 +1912,102 @@ export default function App() {
                     </button>
                   );
                 })}
+              </div>
+
+              {/* Full Browsable Pioneer Archive */}
+              <div className="archive-section" id="pioneer-archive">
+                <div className="archive-head">
+                  <div>
+                    <div className="hero-eyebrow">FULL PIONEER ARCHIVE</div>
+                    <h2 className="archive-title">
+                      {lang === 'zh' ? '馆藏全部人物名录' : 'Full Pioneer Archive'}
+                    </h2>
+                    <p className="archive-count">
+                      {lang === 'zh'
+                        ? `共 ${fullArchive.length} 位真实女性先驱（已去重并核验名录）`
+                        : `${fullArchive.length} real women pioneers (deduplicated & curated)`}
+                      {filteredArchive.length !== fullArchive.length && (
+                        <>
+                          {lang === 'zh'
+                            ? ` · 当前匹配 ${filteredArchive.length} 位`
+                            : ` · ${filteredArchive.length} matching`}
+                        </>
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="archive-toolbar">
+                  <input
+                    type="search"
+                    className="archive-search"
+                    value={archiveQuery}
+                    onChange={(e) => {
+                      setArchiveQuery(e.target.value);
+                      setArchiveVisibleCount(ARCHIVE_PAGE_SIZE);
+                    }}
+                    placeholder={
+                      lang === 'zh'
+                        ? '按姓名 / 领域 / 作品搜索…'
+                        : 'Search by name, field, or work…'
+                    }
+                    aria-label="Search pioneers"
+                  />
+
+                  <div className="gallery-filter-strip" role="group" aria-label="Archive temperament filter">
+                    {TEMPERAMENT_FILTERS.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`filter-minimal-btn ${archiveFilter === item.id ? 'is-active' : ''}`}
+                        onClick={() => {
+                          setArchiveFilter(item.id);
+                          setArchiveVisibleCount(ARCHIVE_PAGE_SIZE);
+                        }}
+                      >
+                        {lang === 'zh' ? item.zh : item.en}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="archive-grid">
+                  {displayedArchive.map((entry) => (
+                    <button
+                      key={`${entry.id}-${entry.name}`}
+                      type="button"
+                      className="archive-card"
+                      onClick={() => openDeskFromArchive(entry)}
+                    >
+                      <div className="archive-card-top">
+                        <span className="archive-card-name">
+                          {lang === 'zh' ? entry.name : entry.nameEn || entry.name}
+                        </span>
+                        <span className="archive-card-mbti">{entry.mbti}</span>
+                      </div>
+                      {(entry.field || entry.era) && (
+                        <div className="archive-card-meta">
+                          {[entry.era, entry.field].filter(Boolean).join(' · ')}
+                        </div>
+                      )}
+                      {entry.bio && <p className="archive-card-bio">{entry.bio}</p>}
+                    </button>
+                  ))}
+                </div>
+
+                {displayedArchive.length < filteredArchive.length && (
+                  <div className="archive-more-wrap">
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      onClick={() => setArchiveVisibleCount((c) => c + ARCHIVE_PAGE_SIZE)}
+                    >
+                      {lang === 'zh'
+                        ? `加载更多（剩余 ${filteredArchive.length - displayedArchive.length} 位）`
+                        : `Load more (${filteredArchive.length - displayedArchive.length} remaining)`}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -1840,7 +2117,7 @@ export default function App() {
                         className="btn-crimson"
                         onClick={() => {
                           setTicketFigureId(activeGalleryFigure.id);
-                          setScene('gifts');
+                          navigateToScene('gifts');
                         }}
                       >
                         {lang === 'zh' ? '去领三件礼物 →' : 'Claim 3 gifts →'}
@@ -2308,7 +2585,7 @@ export default function App() {
                     className="btn-outline"
                     onClick={() => {
                       setActiveGalleryFigure(null);
-                      setScene('gallery');
+                      navigateToScene('gallery');
                     }}
                   >
                     {lang === 'zh' ? '← 再逛肖像长廊' : '← Back to Gallery'}
