@@ -1,3 +1,11 @@
+import { allPersonalities } from '../data/allPersonalities';
+import { personalities } from '../data/personalities';
+import { additionalPersonalities } from '../data/personalities-additional';
+import { additionalPersonalitiesPart2 } from '../data/personalities-additional-2';
+import { additionalPersonalitiesPart3 } from '../data/personalities-additional-3';
+import { additionalPersonalitiesPart4 } from '../data/personalities-additional-4';
+import { additionalPersonalitiesPart5 } from '../data/personalities-additional-5';
+
 export interface ArchivePioneer {
   id: string;
   name: string;
@@ -58,14 +66,21 @@ function readString(obj: Record<string, unknown>, keys: string[]): string {
 }
 
 function readWorks(obj: Record<string, unknown>): string {
-  const candidates = [obj.works, obj.keyWorks, obj.representativeWorks, obj.books, obj.achievements, obj.achievement];
+  const candidates = [
+    obj.works,
+    obj.keyWorks,
+    obj.representativeWorks,
+    obj.books,
+    obj.achievements,
+    obj.achievement,
+  ];
   for (const val of candidates) {
     if (typeof val === 'string' && val.trim()) return val.trim();
     if (Array.isArray(val)) {
       const joined = val
         .map((item) => (typeof item === 'string' ? item.trim() : ''))
         .filter(Boolean)
-        .slice(0, 3)
+        .slice(0, 4)
         .join('、');
       if (joined) return joined;
     }
@@ -73,32 +88,36 @@ function readWorks(obj: Record<string, unknown>): string {
   return '';
 }
 
-function looksLikePioneer(item: unknown): item is Record<string, unknown> {
-  if (!item || typeof item !== 'object' || Array.isArray(item)) return false;
-  const obj = item as Record<string, unknown>;
-  const name = readString(obj, ['name', 'nameZh', 'chineseName', 'name_zh', 'title']);
-  const mbti = readString(obj, ['mbti', 'mbtiType', 'personality', 'personalityType', 'type']);
-  if (!name || name.length > 48) return false;
-  // Require an MBTI-like 4-letter code or a clear biography/role field
-  const hasMbti = /^[IE][NS][TF][JP]$/i.test(mbti);
-  const hasBio = Boolean(
-    readString(obj, ['bio', 'description', 'summary', 'intro', 'tagline', 'quote', 'field', 'profession', 'role'])
-  );
-  return hasMbti || (hasBio && !Array.isArray(obj.roleModels) && !Array.isArray(obj.figures) && !Array.isArray(obj.questions));
-}
-
-function normalizeEntry(
-  obj: Record<string, unknown>,
+function normalizeWoman(
+  raw: unknown,
   fallbackMbti: string,
   index: number
 ): ArchivePioneer | null {
-  const name = readString(obj, ['name', 'nameZh', 'chineseName', 'name_zh', 'title']);
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+
+  // Guard: never treat a PersonalityType container ({ type, name, women: [...] }) as a person
+  if (Array.isArray(obj.women) || Array.isArray(obj.roleModels) || Array.isArray(obj.figures)) {
+    return null;
+  }
+
+  const name = readString(obj, ['name', 'nameZh', 'chineseName', 'name_zh']);
   const nameEn = readString(obj, ['nameEn', 'englishName', 'name_en']);
   if (!name || isBannedName(name, nameEn)) return null;
 
-  const rawMbti = readString(obj, ['mbti', 'mbtiType', 'personality', 'personalityType', 'type']).toUpperCase();
+  const rawMbti = readString(obj, [
+    'mbtiType',
+    'mbti',
+    'personalityType',
+    'personality',
+    'type',
+  ]).toUpperCase();
   const mbtiMatch = rawMbti.match(/\b([IE][NS][TF][JP])\b/);
-  const mbti = mbtiMatch ? mbtiMatch[1] : /^[IE][NS][TF][JP]$/.test(fallbackMbti) ? fallbackMbti : '';
+  const mbti = mbtiMatch
+    ? mbtiMatch[1]
+    : /^[IE][NS][TF][JP]$/.test(fallbackMbti)
+    ? fallbackMbti
+    : '';
   if (!mbti) return null;
 
   const birth = readString(obj, ['birthYear', 'birth']);
@@ -107,10 +126,30 @@ function normalizeEntry(
     readString(obj, ['era', 'years', 'lifespan', 'period', 'time']) ||
     (birth ? `${birth}–${death || ''}` : '');
 
-  const field = readString(obj, ['field', 'fieldZh', 'profession', 'occupation', 'category', 'domain', 'role', 'identity']);
+  const field = readString(obj, [
+    'title',
+    'field',
+    'fieldZh',
+    'profession',
+    'occupation',
+    'category',
+    'domain',
+    'role',
+    'identity',
+  ]);
   const bio =
-    readString(obj, ['bio', 'bioZh', 'description', 'summary', 'intro', 'tagline', 'oneLiner', 'achievement', 'coreMethod']) ||
-    readString(obj, ['thinking', 'cognition', 'strategy']);
+    readString(obj, [
+      'introduction',
+      'bio',
+      'bioZh',
+      'description',
+      'summary',
+      'intro',
+      'methodology',
+      'cognition',
+      'tagline',
+      'oneLiner',
+    ]) || '';
   const works = readWorks(obj);
   const id = readString(obj, ['id', 'slug']) || `arch-${mbti.toLowerCase()}-${index}`;
 
@@ -122,83 +161,79 @@ function normalizeEntry(
     temperament: getTemperament(mbti),
     field,
     era,
-    bio: bio || (works ? works : field || ''),
+    bio: bio || works || field || '',
     works: works || undefined,
   };
 }
 
-function collectFromValue(
-  value: unknown,
-  hintKey: string,
+function collectFromPersonalityArray(
+  groups: unknown,
   out: ArchivePioneer[],
-  seenCounter: { n: number }
+  counter: { n: number }
 ): void {
-  const mbtiHintMatch = hintKey.toUpperCase().match(/\b([IE][NS][TF][JP])\b/);
-  const hintMbti = mbtiHintMatch ? mbtiHintMatch[1] : '';
+  if (!Array.isArray(groups)) return;
+  for (const item of groups) {
+    if (!item || typeof item !== 'object') continue;
+    const group = item as Record<string, unknown>;
+    const rawType = readString(group, ['type', 'code', 'mbti', 'id']).toUpperCase();
+    const mbtiMatch = rawType.match(/\b([IE][NS][TF][JP])\b/);
+    const groupMbti = mbtiMatch ? mbtiMatch[1] : '';
 
-  if (Array.isArray(value)) {
-    for (const item of value) {
-      if (looksLikePioneer(item)) {
-        const parsed = normalizeEntry(item, hintMbti, seenCounter.n++);
+    // Always descend into the `women` (or alternate array) property of a PersonalityType object
+    if (Array.isArray(group.women)) {
+      for (const w of group.women) {
+        const parsed = normalizeWoman(w, groupMbti, counter.n++);
         if (parsed) out.push(parsed);
-      } else if (item && typeof item === 'object') {
-        const obj = item as Record<string, unknown>;
-        const nestedMbti = readString(obj, ['code', 'mbti', 'type', 'id']).toUpperCase();
-        for (const nestedKey of ['roleModels', 'figures', 'people', 'members', 'women', 'list', 'items', 'personalities']) {
-          if (Array.isArray(obj[nestedKey])) {
-            collectFromValue(obj[nestedKey], nestedMbti || hintMbti, out, seenCounter);
-          }
-        }
       }
+      continue;
     }
-    return;
-  }
 
-  if (value && typeof value === 'object') {
-    const record = value as Record<string, unknown>;
-    if (looksLikePioneer(record)) {
-      const parsed = normalizeEntry(record, hintMbti, seenCounter.n++);
-      if (parsed) out.push(parsed);
-      return;
-    }
-    for (const [k, v] of Object.entries(record)) {
-      collectFromValue(v, k, out, seenCounter);
-    }
+    // Direct pioneer object fallback if an array stores flat Woman entries
+    const direct = normalizeWoman(group, groupMbti, counter.n++);
+    if (direct) out.push(direct);
   }
 }
 
+function dedupeKey(entry: ArchivePioneer): string {
+  const base = (entry.name || entry.nameEn || '')
+    .toLowerCase()
+    .replace(/[\s·•.\-_'’"“”()（）]+/g, '')
+    .trim();
+  return base;
+}
+
 /**
- * Dynamically loads, normalizes, deduplicates, and filters all real women pioneer
- * entries from the repository's existing `app/src/data/personalities*.ts` and
- * `allPersonalities.ts` modules, strictly excluding removed male/fictional entries.
+ * Explicitly imports and merges ALL `app/src/data/personalities*.ts` and
+ * `allPersonalities.ts` datasets, properly descending into every MBTI group's
+ * `women[]` array (never misclassifying the 16 PersonalityType wrappers as people).
+ * Filters out banned male/fictional entries and deduplicates by normalized name.
  */
-export function loadFilteredArchivePioneers(seedPioneers: ArchivePioneer[] = []): ArchivePioneer[] {
+export function loadFilteredArchivePioneers(
+  seedPioneers: ArchivePioneer[] = []
+): ArchivePioneer[] {
   const rawCollected: ArchivePioneer[] = [...seedPioneers];
   const counter = { n: 1 };
 
-  const modules = import.meta.glob(
-    [
-      '../data/allPersonalities.ts',
-      '../data/personalities.ts',
-      '../data/personalities-additional*.ts',
-    ],
-    { eager: true }
-  ) as Record<string, Record<string, unknown>>;
+  // Explicitly traverse the unified dataset plus all 6 shard modules
+  const sources: unknown[] = [
+    allPersonalities,
+    personalities,
+    additionalPersonalities,
+    additionalPersonalitiesPart2,
+    additionalPersonalitiesPart3,
+    additionalPersonalitiesPart4,
+    additionalPersonalitiesPart5,
+  ];
 
-  for (const mod of Object.values(modules)) {
-    for (const [exportName, exportVal] of Object.entries(mod)) {
-      collectFromValue(exportVal, exportName, rawCollected, counter);
-    }
+  for (const source of sources) {
+    collectFromPersonalityArray(source, rawCollected, counter);
   }
 
   // Deduplicate by normalized Chinese/English name (keeping richest entry)
   const byKey = new Map<string, ArchivePioneer>();
   for (const entry of rawCollected) {
     if (isBannedName(entry.name, entry.nameEn)) continue;
-    const key = entry.name
-      .toLowerCase()
-      .replace(/[\s·•.\-_'’"“”()（）]+/g, '')
-      .trim();
+    const key = dedupeKey(entry);
     if (!key) continue;
 
     const existing = byKey.get(key);
@@ -226,6 +261,14 @@ export function loadFilteredArchivePioneers(seedPioneers: ArchivePioneer[] = [])
         era: entry.era || existing.era,
         field: entry.field || existing.field,
         works: entry.works || existing.works,
+      });
+    } else {
+      byKey.set(key, {
+        ...existing,
+        nameEn: existing.nameEn || entry.nameEn,
+        era: existing.era || entry.era,
+        field: existing.field || entry.field,
+        works: existing.works || entry.works,
       });
     }
   }

@@ -22,6 +22,13 @@ export interface BarcodeBar {
   height: number;
 }
 
+export interface RenderedExhibitionTicket {
+  blob: Blob;
+  dataUrl: string;
+  usedPortrait: boolean;
+  filename: string;
+}
+
 export const COLOR_FIELD_HEX: Record<string, string> = {
   charcoal: '#1F1D1A',
   cobalt: '#1D42C4',
@@ -50,7 +57,7 @@ export function buildTicketNumber(dateCompact: string, mbti: string, plateIdx: n
 
 /**
  * Generates deterministic vertical barcode bars encoding a ticket string.
- * Shared by both the live SVG preview and the exported PNG canvas.
+ * Shared by both the live SVG preview and the exported JPG canvas.
  */
 export function buildBarcodeBars(code: string, totalWidth = 360, height = 56): BarcodeBar[] {
   let seed = 2166136261;
@@ -123,11 +130,17 @@ function wrapLines(
   return lines.slice(0, maxLines);
 }
 
-function loadCorsSafeImage(url: string, timeoutMs = 4500): Promise<HTMLImageElement | null> {
+function loadImageWithTimeout(
+  url: string,
+  timeoutMs: number,
+  crossOrigin: 'anonymous' | null
+): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     let settled = false;
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    if (crossOrigin) {
+      img.crossOrigin = crossOrigin;
+    }
     img.referrerPolicy = 'no-referrer';
 
     const timer = window.setTimeout(() => {
@@ -141,7 +154,11 @@ function loadCorsSafeImage(url: string, timeoutMs = 4500): Promise<HTMLImageElem
       if (!settled) {
         settled = true;
         window.clearTimeout(timer);
-        resolve(img);
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          resolve(img);
+        } else {
+          resolve(null);
+        }
       }
     };
 
@@ -155,6 +172,18 @@ function loadCorsSafeImage(url: string, timeoutMs = 4500): Promise<HTMLImageElem
 
     img.src = url;
   });
+}
+
+async function loadPortraitForCanvas(rawUrl: string): Promise<HTMLImageElement | null> {
+  if (!rawUrl) return null;
+
+  // 1) Load via locked-down same-origin portrait proxy FIRST (zero CORS taint!)
+  const proxiedUrl = `/api/portrait-proxy?url=${encodeURIComponent(rawUrl)}`;
+  const viaProxy = await loadImageWithTimeout(proxiedUrl, 8000, 'anonymous');
+  if (viaProxy) return viaProxy;
+
+  // 2) Fallback: direct CORS-safe load (useful in local Vite dev without /api)
+  return loadImageWithTimeout(rawUrl, 3500, 'anonymous');
 }
 
 function drawRoundedRectPath(
@@ -196,7 +225,7 @@ function drawTicketCanvas(
   const fieldHex = COLOR_FIELD_HEX[input.colorKey] || '#1F1D1A';
   const isLightField = input.colorKey === 'linen';
 
-  // Outer warm sand museum plinth backdrop
+  // Solid outer warm sand museum plinth backdrop (important for JPEG, no transparency)
   ctx.fillStyle = bgHex;
   ctx.fillRect(0, 0, W, H);
 
@@ -278,7 +307,7 @@ function drawTicketCanvas(
     ctx.filter = 'none';
     ctx.restore();
   } else {
-    // Editorial typographic fallback block (guaranteed CORS-safe!)
+    // Editorial typographic fallback block (guaranteed safe when offline/blocked)
     ctx.save();
     ctx.fillStyle = '#1E1B18';
     ctx.fillRect(frameX, frameY, frameW, frameH);
@@ -311,11 +340,7 @@ function drawTicketCanvas(
   ctx.fillStyle = isLightField ? 'rgba(30,27,24,0.8)' : 'rgba(255,255,255,0.88)';
   ctx.font = '600 14px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText(
-    `${input.era}  ·  ${input.field}`,
-    W / 2,
-    tearY - 34
-  );
+  ctx.fillText(`${input.era}  ·  ${input.field}`, W / 2, tearY - 34);
 
   // ===== LOWER TICKET STUB (#F5F1E8) =====
   ctx.fillStyle = '#F5F1E8';
@@ -472,10 +497,27 @@ function drawTicketCanvas(
   ctx.restore();
 }
 
-function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
+function canvasToJpegBlob(canvas: HTMLCanvasElement, quality = 0.92): Promise<Blob | null> {
   return new Promise((resolve) => {
     try {
-      canvas.toBlob((blob) => resolve(blob), 'image/png');
+      canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+    } catch {
+      resolve(null);
+    }
+  });
+}
+
+function exportCanvasAsJpeg(canvas: HTMLCanvasElement, quality = 0.92): Promise<{ blob: Blob; dataUrl: string } | null> {
+  return new Promise((resolve) => {
+    try {
+      const dataUrl = canvas.toDataURL('image/jpeg', quality);
+      canvasToJpegBlob(canvas, quality).then((blob) => {
+        if (blob && dataUrl.startsWith('data:image/jpeg')) {
+          resolve({ blob, dataUrl });
+        } else {
+          resolve(null);
+        }
+      });
     } catch {
       resolve(null);
     }
@@ -483,13 +525,13 @@ function canvasToPngBlob(canvas: HTMLCanvasElement): Promise<Blob | null> {
 }
 
 /**
- * Generates a crisp 720x1240 collectible Exhibition Ticket Stub PNG.
- * Attempts CORS-safe portrait rendering first, and cleanly falls back to
- * the editorial typographic color-field art block if tainted or blocked.
+ * Generates a crisp 720x1240 collectible Exhibition Ticket Stub JPEG (.jpg, 0.92 quality).
+ * Loads portraits via the locked-down same-origin `/api/portrait-proxy` first so the canvas
+ * is never CORS-tainted and the real B&W portrait is preserved for WeChat/mobile long-press saving.
  */
-export async function renderExhibitionTicketBlob(
+export async function renderExhibitionTicket(
   input: TicketRenderInput
-): Promise<{ blob: Blob; usedPortrait: boolean }> {
+): Promise<RenderedExhibitionTicket> {
   const canvas = document.createElement('canvas');
   canvas.width = 720;
   canvas.height = 1240;
@@ -498,21 +540,37 @@ export async function renderExhibitionTicketBlob(
     throw new Error('Canvas 2D context unavailable');
   }
 
-  const portraitImg = await loadCorsSafeImage(input.portraitUrl, 4500);
+  const safeMbti = input.mbti.trim().toLowerCase().replace(/[^a-z0-9]/g, '') || 'ticket';
+  const filename = `awakening-ticket-${safeMbti}.jpg`;
+
+  const portraitImg = await loadPortraitForCanvas(input.portraitUrl);
   if (portraitImg) {
     drawTicketCanvas(ctx, input, portraitImg);
-    const blob = await canvasToPngBlob(canvas);
-    if (blob) {
-      return { blob, usedPortrait: true };
+    const exported = await exportCanvasAsJpeg(canvas, 0.92);
+    if (exported) {
+      return {
+        blob: exported.blob,
+        dataUrl: exported.dataUrl,
+        usedPortrait: true,
+        filename,
+      };
     }
   }
 
   // Guaranteed clean fallback (never tainted!)
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   drawTicketCanvas(ctx, input, null);
-  const fallbackBlob = await canvasToPngBlob(canvas);
-  if (!fallbackBlob) {
-    throw new Error('Failed to export exhibition ticket PNG');
+  const fallback = await exportCanvasAsJpeg(canvas, 0.92);
+  if (!fallback) {
+    throw new Error('Failed to export exhibition ticket JPG');
   }
-  return { blob: fallbackBlob, usedPortrait: false };
+  return {
+    blob: fallback.blob,
+    dataUrl: fallback.dataUrl,
+    usedPortrait: false,
+    filename,
+  };
 }
+
+/** Backwards-compatible alias for callers expecting the previous function name. */
+export const renderExhibitionTicketBlob = renderExhibitionTicket;

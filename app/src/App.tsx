@@ -26,7 +26,8 @@ import {
   buildBarcodeBars,
   buildTicketNumber,
   getTicketDateInfo,
-  renderExhibitionTicketBlob,
+  renderExhibitionTicket,
+  type RenderedExhibitionTicket,
 } from './lib/exhibitionTicket';
 import {
   loadFilteredArchivePioneers,
@@ -399,6 +400,72 @@ function pickRandomThree(items: FigureProfile[], excludeIds: string[] = []): Fig
   return [...source].sort(() => Math.random() - 0.5).slice(0, 3);
 }
 
+const TEMPERAMENT_COLORS: Record<'NT' | 'NF' | 'SJ' | 'SP', QuestionColor> = {
+  NT: 'cobalt',
+  NF: 'plum',
+  SJ: 'emerald',
+  SP: 'amber',
+};
+
+const TEMPERAMENT_LABELS: Record<'NT' | 'NF' | 'SJ' | 'SP', { zh: string; en: string }> = {
+  NT: { zh: '理性分析者', en: 'Analyst' },
+  NF: { zh: '理想外交家', en: 'Diplomat' },
+  SJ: { zh: '稳健守护者', en: 'Sentinel' },
+  SP: { zh: '行动探索者', en: 'Explorer' },
+};
+
+function archivePioneerToFlagship(entry: ArchivePioneer): FigureProfile {
+  const nameZh = entry.name.trim();
+  const nameEn = (entry.nameEn || entry.name).trim();
+  const safeTemperament: FigureProfile['temperament'] =
+    entry.temperament === 'OTHER' ? 'NF' : entry.temperament;
+  const tempLabel = TEMPERAMENT_LABELS[safeTemperament];
+  const color = TEMPERAMENT_COLORS[safeTemperament] || 'slate';
+  const fieldZh = entry.field?.trim() || `${entry.mbti} ${tempLabel.zh}`;
+  const fieldEn = entry.field?.trim() || `${entry.mbti} ${tempLabel.en}`;
+  const bioZh = entry.bio?.trim() || entry.works?.trim() || fieldZh;
+  const bioEn = entry.bio?.trim() || entry.works?.trim() || fieldEn;
+  const worksText = entry.works?.trim();
+  const eraText = entry.era?.trim();
+  const sigSeed = nameEn.split(/[\s·•]+/)[0].toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g, '') || 'pioneer';
+
+  return {
+    id: entry.id,
+    nameZh,
+    nameEn,
+    signature: `${sigSeed.slice(0, 12)}.`,
+    mbti: entry.mbti,
+    temperament: safeTemperament,
+    era: eraText || '',
+    wordmark: entry.mbti,
+    fieldZh,
+    fieldEn,
+    bioZh,
+    bioEn,
+    monogram: nameZh.charAt(0) || nameEn.charAt(0).toUpperCase() || '她',
+    color,
+    portraitUrl: '',
+    chaptersZh: [
+      bioZh,
+      `${entry.mbti}（${entry.temperament} · ${tempLabel.zh}）视角下的 ${fieldZh} 档案。`,
+      worksText
+        ? `可参考她在「${fieldZh}」中的代表实践：${worksText}。`
+        : `从她所在的领域（${fieldZh}${eraText ? ` · ${eraText}` : ''}）出发，把问题拆解为眼前可核实的一小步。`,
+      worksText || `${fieldZh}相关实践（馆藏名录暂未单列作品条目）`,
+      `${eraText ? `${eraText} · ` : ''}${fieldZh}。${bioZh}`,
+    ],
+    chaptersEn: [
+      bioEn,
+      `${entry.mbti} (${entry.temperament} · ${tempLabel.en}) archive note in ${fieldEn}.`,
+      worksText
+        ? `Reference work in ${fieldEn}: ${worksText}.`
+        : `Anchored in ${fieldEn}${eraText ? ` (${eraText})` : ''}, start with one concrete step you can test today.`,
+      worksText || `Verified ${fieldEn} archive entry (no separate works list recorded).`,
+      `${eraText ? `${eraText} · ` : ''}${fieldEn}. ${bioEn}`,
+    ],
+  };
+}
+
 function buildCuratedCoachReply(
   mode: CoachMode,
   lang: Lang,
@@ -436,12 +503,15 @@ function PortraitImg({ figure, className }: { figure: FigureProfile; className?:
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     setFailed(false);
-  }, [figure.id]);
+  }, [figure.id, figure.portraitUrl]);
 
   const isLightField = figure.color === 'linen' || figure.color === 'amber';
-  if (failed) {
+  if (!figure.portraitUrl || failed) {
     return (
-      <span className="portrait-fallback-mono" aria-hidden="true">
+      <span
+        className={`portrait-fallback-mono ${isLightField ? 'is-light-mono' : ''}`}
+        aria-hidden="true"
+      >
         {figure.monogram}
       </span>
     );
@@ -464,11 +534,11 @@ function CinemaPortrait({ figure, lang, className }: { figure: FigureProfile; la
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     setFailed(false);
-  }, [figure.id]);
+  }, [figure.id, figure.portraitUrl]);
 
-  if (failed) {
+  if (!figure.portraitUrl || failed) {
     return (
-      <div className="cinema-portrait-monogram" aria-label={figure.nameEn}>
+      <div className={`cinema-portrait-monogram cf-${figure.color}`} aria-label={figure.nameEn}>
         <div className="cinema-portrait-monogram-char">{figure.monogram}</div>
         <div className="cinema-portrait-monogram-name">
           {lang === 'zh' ? figure.nameZh : figure.nameEn}
@@ -491,7 +561,11 @@ function CinemaPortrait({ figure, lang, className }: { figure: FigureProfile; la
 
 function PioneerChipAvatar({ figure }: { figure: FigureProfile }) {
   const [failed, setFailed] = useState(false);
-  if (failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [figure.id, figure.portraitUrl]);
+
+  if (!figure.portraitUrl || failed) {
     return (
       <span className={`pioneer-chip-swatch cf-${figure.color}`}>
         {figure.monogram}
@@ -550,6 +624,7 @@ export default function App() {
   // Scene 03: Solutions & Dialogue Desk
   const [selectedQuestionId, setSelectedQuestionId] = useState<string>(CURATED_QUESTIONS[5].id);
   const [pairOffset, setPairOffset] = useState<number>(0);
+  const [customActiveFigure, setCustomActiveFigure] = useState<FigureProfile | null>(null);
   const [activeSlot, setActiveSlot] = useState<0 | 1>(1);
   const [activeHallTab, setActiveHallTab] = useState<HallTabId>(0);
   const [selectedMbti, setSelectedMbti] = useState<string>('INFJ');
@@ -571,10 +646,15 @@ export default function App() {
   const [archiveQuery, setArchiveQuery] = useState('');
   const [archiveFilter, setArchiveFilter] = useState<TemperamentFilter>('all');
   const [archiveVisibleCount, setArchiveVisibleCount] = useState(ARCHIVE_PAGE_SIZE);
+  const [archiveExpandedAll, setArchiveExpandedAll] = useState(false);
+  const [selectedArchiveEntry, setSelectedArchiveEntry] = useState<ArchivePioneer | null>(null);
 
-  // Scene 05
+  // Scene 05: Ticket Preview Modal + BYOK + Souvenirs
   const [ticketFigureId, setTicketFigureId] = useState<string | null>(null);
   const [isGeneratingTicket, setIsGeneratingTicket] = useState(false);
+  const [ticketModalOpen, setTicketModalOpen] = useState(false);
+  const [ticketResult, setTicketResult] = useState<RenderedExhibitionTicket | null>(null);
+  const [ticketError, setTicketError] = useState('');
   const [byokStatus, setByokStatus] = useState<ByokStatus>(() => getByokStatus());
   const [byokProvider, setByokProvider] = useState<ByokProvider>('gemini');
   const [byokKeyInput, setByokKeyInput] = useState('');
@@ -597,8 +677,8 @@ export default function App() {
   const canNativeShare =
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
-  // Full Archive dynamically loaded from repo `app/src/data/personalities*.ts`
-  // Strictly filters out removed male/fictional entries & deduplicates by name
+  // Full Archive explicitly loaded from ALL `app/src/data/personalities*.ts` & `allPersonalities.ts`
+  // Descends into `women[]`, filters out removed male/fictional entries & deduplicates by name
   const fullArchive = useMemo<ArchivePioneer[]>(() => {
     const seeds: ArchivePioneer[] = FLAGSHIP_FIGURES.map((f) => ({
       id: f.id,
@@ -625,8 +705,8 @@ export default function App() {
   }, [fullArchive, archiveQuery, archiveFilter]);
 
   const displayedArchive = useMemo(
-    () => filteredArchive.slice(0, archiveVisibleCount),
-    [filteredArchive, archiveVisibleCount]
+    () => (archiveExpandedAll ? filteredArchive : filteredArchive.slice(0, archiveVisibleCount)),
+    [filteredArchive, archiveVisibleCount, archiveExpandedAll]
   );
 
   const allQuestions = useMemo(
@@ -654,20 +734,30 @@ export default function App() {
   );
 
   const deskPair: [FigureProfile, FigureProfile] = useMemo(() => {
+    if (customActiveFigure) {
+      const peer =
+        FLAGSHIP_FIGURES.find(
+          (f) => f.temperament === customActiveFigure.temperament && f.id !== customActiveFigure.id
+        ) || FLAGSHIP_FIGURES[pairOffset % FLAGSHIP_FIGURES.length];
+      return [customActiveFigure, peer];
+    }
     const a = FLAGSHIP_FIGURES[pairOffset % FLAGSHIP_FIGURES.length];
     const b = FLAGSHIP_FIGURES[(pairOffset + 1) % FLAGSHIP_FIGURES.length];
     return [a, b];
-  }, [pairOffset]);
+  }, [customActiveFigure, pairOffset]);
 
   const activeFigure = deskPair[activeSlot];
 
   const ticketFigure = useMemo(() => {
     if (ticketFigureId) {
+      if (customActiveFigure && customActiveFigure.id === ticketFigureId) {
+        return customActiveFigure;
+      }
       const picked = FLAGSHIP_FIGURES.find((f) => f.id === ticketFigureId);
       if (picked) return picked;
     }
     return activeGalleryFigure || activeFigure;
-  }, [ticketFigureId, activeGalleryFigure, activeFigure]);
+  }, [ticketFigureId, customActiveFigure, activeGalleryFigure, activeFigure]);
 
   const ticketPlateIdx = useMemo(
     () => FLAGSHIP_FIGURES.findIndex((f) => f.id === ticketFigure.id),
@@ -705,9 +795,9 @@ export default function App() {
         .map((m) => m.content)
         .slice(-5),
       preferredLang: lang,
-      matchedFigureNames: [ticketFigure.nameZh, ticketFigure.nameEn],
+      matchedFigureNames: [activeFigure.nameZh, activeFigure.nameEn],
     }),
-    [currentMbtiMeta, coachMessages, lang, ticketFigure]
+    [currentMbtiMeta, coachMessages, lang, activeFigure]
   );
 
   const shareMessage = useMemo(
@@ -775,6 +865,7 @@ export default function App() {
   }
 
   function openDeskWithQuestion(q: CuratedQuestion) {
+    setCustomActiveFigure(null);
     setSelectedQuestionId(q.id);
     const figIdx = FLAGSHIP_FIGURES.findIndex((f) => f.id === q.roleModelId);
     if (figIdx >= 0) {
@@ -789,6 +880,7 @@ export default function App() {
   }
 
   function openDeskWithFigure(fig: FigureProfile) {
+    setCustomActiveFigure(null);
     const idx = FLAGSHIP_FIGURES.findIndex((f) => f.id === fig.id);
     setPairOffset(idx >= 0 ? idx : 0);
     setActiveSlot(0);
@@ -802,6 +894,7 @@ export default function App() {
   }
 
   function openDeskFromArchive(entry: ArchivePioneer) {
+    setSelectedArchiveEntry(null);
     const flagshipMatch = FLAGSHIP_FIGURES.find(
       (f) => f.id === entry.id || f.nameZh === entry.name
     );
@@ -809,6 +902,10 @@ export default function App() {
       openDeskWithFigure(flagshipMatch);
       return;
     }
+    const profile = archivePioneerToFlagship(entry);
+    setCustomActiveFigure(profile);
+    setActiveSlot(0);
+    setTicketFigureId(profile.id);
     setSelectedMbti(entry.mbti);
     setActiveHallTab(0);
     setFigureMessages([
@@ -816,8 +913,8 @@ export default function App() {
         role: 'assistant',
         content:
           lang === 'zh'
-            ? `（馆藏名录 · ${entry.name} · ${entry.mbti}）${entry.era ? `${entry.era} · ` : ''}${entry.field ? `${entry.field}。` : ''}${entry.bio}${entry.works ? `\n代表作品：${entry.works}` : ''}`
-            : `(Archive · ${entry.name} · ${entry.mbti}) ${entry.bio}`,
+            ? `（馆藏名录 · ${profile.nameZh} · ${profile.mbti}）${profile.era ? `${profile.era} · ` : ''}${profile.fieldZh}。${profile.bioZh}${entry.works ? `\n代表作品：${entry.works}` : ''}`
+            : `(Archive · ${profile.nameEn} · ${profile.mbti}) ${profile.era ? `${profile.era} · ` : ''}${profile.fieldEn}. ${profile.bioEn}${entry.works ? `\nKey works: ${entry.works}` : ''}`,
       },
     ]);
     setCoachMessages([]);
@@ -832,6 +929,7 @@ export default function App() {
   }
 
   function handleCyclePair() {
+    setCustomActiveFigure(null);
     setPairOffset((prev) => (prev + 2) % FLAGSHIP_FIGURES.length);
     setActiveSlot(0);
     setFigureMessages([]);
@@ -1093,47 +1191,52 @@ export default function App() {
     };
   }
 
-  async function handleDownloadExhibitionTicket() {
-    if (isGeneratingTicket) return;
-    setIsGeneratingTicket(true);
+  async function handleOpenTicketModal() {
+    setTicketModalOpen(true);
+    setTicketError('');
     setPosterNotice('');
+    setTicketResult(null);
+    setIsGeneratingTicket(true);
     try {
-      const { blob, usedPortrait } = await renderExhibitionTicketBlob(getTicketRenderPayload());
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `awakening-ticket-${ticketFigure.id}-${currentMbtiMeta.code.toLowerCase()}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+      const rendered = await renderExhibitionTicket(getTicketRenderPayload());
+      setTicketResult(rendered);
       setPosterNotice(
-        usedPortrait
+        rendered.usedPortrait
           ? lang === 'zh'
-            ? '✓ 已保存高清展览票根（PNG），含主画面与条形码，可直接发小红书 / 朋友圈。'
-            : '✓ Exhibition ticket PNG saved with portrait & barcode — ready for social feeds.'
+            ? '✓ 已生成高清 JPG 展览票根（含真实先驱肖像），长按图片可保存或直接发给微信朋友。'
+            : '✓ High-res JPG ticket generated with real portrait — press & hold to save or share.'
           : lang === 'zh'
-          ? '✓ 已保存高清展览票根（PNG，色域字体艺术版，因浏览器跨域限制自动切换）。'
-          : '✓ Exhibition ticket PNG saved (typographic color-field edition due to image CORS).'
+          ? '✓ 已生成高清 JPG 展览票根（色域艺术版），长按图片可保存或直接发给微信朋友。'
+          : '✓ High-res JPG ticket generated (color-field edition) — press & hold to save or share.'
       );
     } catch {
-      setPosterNotice(
+      setTicketError(
         lang === 'zh'
-          ? '生成票根失败，请稍后重试或直接截图保存左侧预览票根。'
-          : 'Could not generate PNG; please retry or screenshot the live preview.'
+          ? '生成票根图片失败，请稍后重试，或直接截图左侧票根预览。'
+          : 'Could not generate the ticket image. Please retry or screenshot the preview.'
       );
     } finally {
       setIsGeneratingTicket(false);
     }
   }
 
+  function handleDownloadTicketJpg() {
+    if (!ticketResult) return;
+    const a = document.createElement('a');
+    a.href = ticketResult.dataUrl;
+    a.download = ticketResult.filename || 'awakening-ticket.jpg';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
   async function handleNativeShare() {
     if (!canNativeShare) return;
     try {
-      const payload = getTicketRenderPayload();
-      const { blob } = await renderExhibitionTicketBlob(payload);
-      const file = new File([blob], `awakening-ticket-${ticketFigure.id}.png`, {
-        type: 'image/png',
+      const rendered = ticketResult || (await renderExhibitionTicket(getTicketRenderPayload()));
+      if (!ticketResult) setTicketResult(rendered);
+      const file = new File([rendered.blob], rendered.filename || 'awakening-ticket.jpg', {
+        type: 'image/jpeg',
       });
       if (
         typeof navigator.canShare === 'function' &&
@@ -1920,12 +2023,14 @@ export default function App() {
                   <div>
                     <div className="hero-eyebrow">FULL PIONEER ARCHIVE</div>
                     <h2 className="archive-title">
-                      {lang === 'zh' ? '馆藏全部人物名录' : 'Full Pioneer Archive'}
+                      {lang === 'zh'
+                        ? `馆藏全部人物名录 · 共 ${fullArchive.length} 位真实女性先驱`
+                        : `Full Pioneer Archive · ${fullArchive.length} Real Women Pioneers`}
                     </h2>
                     <p className="archive-count">
                       {lang === 'zh'
-                        ? `共 ${fullArchive.length} 位真实女性先驱（已去重并核验名录）`
-                        : `${fullArchive.length} real women pioneers (deduplicated & curated)`}
+                        ? '已完整合并全部馆藏分卷、去重并过滤非真实女性条目'
+                        : 'Merged across all archive shards, deduplicated & curated'}
                       {filteredArchive.length !== fullArchive.length && (
                         <>
                           {lang === 'zh'
@@ -1945,6 +2050,7 @@ export default function App() {
                     onChange={(e) => {
                       setArchiveQuery(e.target.value);
                       setArchiveVisibleCount(ARCHIVE_PAGE_SIZE);
+                      setArchiveExpandedAll(false);
                     }}
                     placeholder={
                       lang === 'zh'
@@ -1963,6 +2069,7 @@ export default function App() {
                         onClick={() => {
                           setArchiveFilter(item.id);
                           setArchiveVisibleCount(ARCHIVE_PAGE_SIZE);
+                          setArchiveExpandedAll(false);
                         }}
                       >
                         {lang === 'zh' ? item.zh : item.en}
@@ -1977,7 +2084,7 @@ export default function App() {
                       key={`${entry.id}-${entry.name}`}
                       type="button"
                       className="archive-card"
-                      onClick={() => openDeskFromArchive(entry)}
+                      onClick={() => setSelectedArchiveEntry(entry)}
                     >
                       <div className="archive-card-top">
                         <span className="archive-card-name">
@@ -1991,21 +2098,49 @@ export default function App() {
                         </div>
                       )}
                       {entry.bio && <p className="archive-card-bio">{entry.bio}</p>}
+                      <span className="archive-card-cta">
+                        {lang === 'zh' ? '查看档案 · 和她对话 →' : 'View profile · Dialogue →'}
+                      </span>
                     </button>
                   ))}
                 </div>
 
-                {displayedArchive.length < filteredArchive.length && (
+                {filteredArchive.length > ARCHIVE_PAGE_SIZE && (
                   <div className="archive-more-wrap">
-                    <button
-                      type="button"
-                      className="btn-outline"
-                      onClick={() => setArchiveVisibleCount((c) => c + ARCHIVE_PAGE_SIZE)}
-                    >
-                      {lang === 'zh'
-                        ? `加载更多（剩余 ${filteredArchive.length - displayedArchive.length} 位）`
-                        : `Load more (${filteredArchive.length - displayedArchive.length} remaining)`}
-                    </button>
+                    {!archiveExpandedAll && displayedArchive.length < filteredArchive.length && (
+                      <>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          onClick={() => setArchiveVisibleCount((c) => c + ARCHIVE_PAGE_SIZE)}
+                        >
+                          {lang === 'zh'
+                            ? `加载更多（剩余 ${filteredArchive.length - displayedArchive.length} 位）`
+                            : `Load more (${filteredArchive.length - displayedArchive.length} remaining)`}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-primary"
+                          onClick={() => setArchiveExpandedAll(true)}
+                        >
+                          {lang === 'zh'
+                            ? `展开全部 (${filteredArchive.length})`
+                            : `Show all (${filteredArchive.length})`}
+                        </button>
+                      </>
+                    )}
+                    {(archiveExpandedAll || displayedArchive.length >= filteredArchive.length) && (
+                      <button
+                        type="button"
+                        className="btn-outline"
+                        onClick={() => {
+                          setArchiveExpandedAll(false);
+                          setArchiveVisibleCount(ARCHIVE_PAGE_SIZE);
+                        }}
+                      >
+                        {lang === 'zh' ? '收起' : 'Collapse'}
+                      </button>
+                    )}
                   </div>
                 )}
               </div>
@@ -2476,8 +2611,8 @@ export default function App() {
                   </h2>
                   <p className="ticket-studio-desc">
                     {lang === 'zh'
-                      ? '默认跟随你在展厅里刚刚遇见的先驱，也可以在下方自由切换。导出为 720×1240 高清竖版 PNG（含主画面、打孔撕线与条形码），最适合发小红书、朋友圈或 Instagram Story。'
-                      : 'Defaults to the pioneer you just explored, or pick any pioneer below. Exports a crisp 720×1240 vertical PNG with main visual, perforated tear line, and barcode.'}
+                      ? '默认跟随你在展厅里刚刚遇见的先驱，也可以在下方自由切换。点击生成 720×1240 高清竖版 JPG（含真实黑白肖像、打孔撕线与条形码），微信 / 手机端长按图片即可保存到相册或直接作为照片发送给朋友。'
+                      : 'Defaults to the pioneer you just explored, or pick any pioneer below. Generates a crisp 720×1240 vertical JPG with real B&W portrait, perforated tear line, and barcode — press & hold to save to Photos or share natively.'}
                   </p>
                 </div>
 
@@ -2511,15 +2646,15 @@ export default function App() {
                     type="button"
                     className="btn-crimson"
                     disabled={isGeneratingTicket}
-                    onClick={() => void handleDownloadExhibitionTicket()}
+                    onClick={() => void handleOpenTicketModal()}
                   >
                     {isGeneratingTicket
                       ? lang === 'zh'
-                        ? '正在生成票根…'
+                        ? '正在生成票根图…'
                         : 'Generating…'
                       : lang === 'zh'
-                      ? '保存展览票根 (PNG)'
-                      : 'Save Exhibition Ticket (PNG)'}
+                      ? '生成展览票根图'
+                      : 'Generate Ticket Image'}
                   </button>
 
                   {canNativeShare && (
@@ -2597,6 +2732,173 @@ export default function App() {
         </section>
       )}
 
+      {/* Modal: Curated Archive Pioneer Detail Sheet */}
+      {selectedArchiveEntry && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={selectedArchiveEntry.name}
+          onClick={() => setSelectedArchiveEntry(null)}
+        >
+          <div className="modal-card archive-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="archive-modal-header">
+              <div>
+                <div className="archive-modal-badges">
+                  <span className="archive-card-mbti">{selectedArchiveEntry.mbti}</span>
+                  <span className="archive-modal-temp">
+                    {selectedArchiveEntry.temperament}{' '}
+                     {lang === 'zh'
+                      ? TEMPERAMENT_LABELS[selectedArchiveEntry.temperament === 'OTHER' ? 'NF' : selectedArchiveEntry.temperament].zh
+                      : TEMPERAMENT_LABELS[selectedArchiveEntry.temperament === 'OTHER' ? 'NF' : selectedArchiveEntry.temperament].en}
+
+                  </span>
+                </div>
+                <h2 className="archive-modal-title">
+                  {lang === 'zh'
+                    ? selectedArchiveEntry.name
+                    : selectedArchiveEntry.nameEn || selectedArchiveEntry.name}
+                </h2>
+                {selectedArchiveEntry.nameEn &&
+                  selectedArchiveEntry.nameEn !== selectedArchiveEntry.name && (
+                    <div className="archive-modal-subtitle">{selectedArchiveEntry.nameEn}</div>
+                  )}
+              </div>
+              <button
+                type="button"
+                className="archive-modal-close"
+                aria-label={lang === 'zh' ? '关闭详情' : 'Close details'}
+                onClick={() => setSelectedArchiveEntry(null)}
+              >
+                ×
+              </button>
+            </div>
+
+            {(selectedArchiveEntry.era || selectedArchiveEntry.field) && (
+              <div className="archive-modal-meta">
+                {[selectedArchiveEntry.era, selectedArchiveEntry.field].filter(Boolean).join(' · ')}
+              </div>
+            )}
+
+            <p className="archive-modal-body">
+              {selectedArchiveEntry.bio ||
+                selectedArchiveEntry.field ||
+                (lang === 'zh' ? '馆藏已核验人物条目。' : 'Verified museum archive entry.')}
+            </p>
+
+            {selectedArchiveEntry.works && (
+              <div className="archive-modal-works">
+                <div className="archive-modal-works-label">
+                  {lang === 'zh' ? '代表作品 / 主要成就' : 'Key Works / Achievements'}
+                </div>
+                <div className="archive-modal-works-text">{selectedArchiveEntry.works}</div>
+              </div>
+            )}
+
+            <div className="archive-modal-actions">
+              <button
+                type="button"
+                className="btn-crimson"
+                onClick={() => openDeskFromArchive(selectedArchiveEntry)}
+              >
+                {lang === 'zh' ? '进入她的主对话 →' : 'Open her main dialogue →'}
+              </button>
+              <button
+                type="button"
+                className="btn-outline"
+                onClick={() => setSelectedArchiveEntry(null)}
+              >
+                {lang === 'zh' ? '关闭' : 'Close'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal: Actual Generated Ticket JPG Preview (WeChat / Mobile Long-Press Gold Standard) */}
+      {ticketModalOpen && (
+        <div
+          className="ticket-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label={lang === 'zh' ? '展览纪念票根图片预览' : 'Exhibition ticket image preview'}
+          onClick={() => setTicketModalOpen(false)}
+        >
+          <div className="ticket-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="ticket-modal-head">
+              <h2 className="ticket-modal-title">
+                {lang === 'zh' ? '你的展览纪念票根' : 'Your Exhibition Ticket'}
+              </h2>
+              <button
+                type="button"
+                className="ticket-modal-close"
+                onClick={() => setTicketModalOpen(false)}
+              >
+                {lang === 'zh' ? '关闭' : 'Close'}
+              </button>
+            </div>
+
+            {isGeneratingTicket && (
+              <div className="ticket-modal-loading">
+                <span>
+                  {lang === 'zh'
+                    ? '正在合成高清票根与真实黑白肖像…'
+                    : 'Composing high-res JPG ticket & portrait…'}
+                </span>
+              </div>
+            )}
+
+            {!isGeneratingTicket && ticketError && (
+              <div className="ticket-modal-error">{ticketError}</div>
+            )}
+
+            {!isGeneratingTicket && ticketResult && (
+              <>
+                <img
+                  src={ticketResult.dataUrl}
+                  alt={
+                    lang === 'zh'
+                      ? `${ticketFigure.nameZh} 展览纪念票根`
+                      : `${ticketFigure.nameEn} exhibition ticket`
+                  }
+                  className="ticket-preview-img"
+                />
+                <p className="ticket-modal-hint">
+                  {lang === 'zh'
+                    ? '长按上方图片 →「保存到相册」或「直接发送给微信朋友」（以原生照片格式发出）'
+                    : 'Press and hold the image above → Save to Photos or send directly as a native photo'}
+                </p>
+                <div className="ticket-modal-actions">
+                  <button
+                    type="button"
+                    className="btn-crimson"
+                    onClick={handleDownloadTicketJpg}
+                  >
+                    {lang === 'zh' ? '下载 .jpg 图片' : 'Download .jpg'}
+                  </button>
+                  {canNativeShare && (
+                    <button
+                      type="button"
+                      className="btn-outline"
+                      onClick={() => void handleNativeShare()}
+                    >
+                      {lang === 'zh' ? '系统分享' : 'System Share'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="btn-outline"
+                    onClick={() => setTicketModalOpen(false)}
+                  >
+                    {lang === 'zh' ? '完成' : 'Done'}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Modal: WeChat / Xiaohongshu Share Guidance */}
       {showSocialModal && (
         <div className="modal-backdrop" onClick={() => setShowSocialModal(false)}>
@@ -2606,8 +2908,8 @@ export default function App() {
             </h2>
             <p className="modal-desc">
               {lang === 'zh'
-                ? '保存下方「展览式纪念票根 PNG」并复制文案，打开小红书 / 微信朋友圈直接发图粘贴即可。'
-                : 'Save the exhibition ticket PNG and copy the caption below, then post directly to WeChat or Xiaohongshu.'}
+                ? '点击下方「生成展览票根图」，在弹窗中长按高清 JPG 图片保存到相册或直接发给微信朋友，再粘贴下方文案即可。'
+                : 'Tap "Generate Ticket Image" to open the crisp JPG preview, long-press to save or send natively in WeChat, then paste the caption below.'}
             </p>
             <div className="share-copy-preview">{`${shareMessage}\n${shareUrl}`}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 10 }}>
@@ -2618,9 +2920,12 @@ export default function App() {
                 type="button"
                 className="btn-crimson"
                 disabled={isGeneratingTicket}
-                onClick={() => void handleDownloadExhibitionTicket()}
+                onClick={() => {
+                  setShowSocialModal(false);
+                  void handleOpenTicketModal();
+                }}
               >
-                {lang === 'zh' ? '保存展览票根 (PNG)' : 'Save Exhibition Ticket (PNG)'}
+                {lang === 'zh' ? '生成展览票根图' : 'Generate Ticket Image'}
               </button>
               <button type="button" className="btn-outline" onClick={() => setShowSocialModal(false)}>
                 {lang === 'zh' ? '关闭' : 'Close'}
