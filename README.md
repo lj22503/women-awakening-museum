@@ -104,24 +104,16 @@ npm run preview
 
 ## 📦 部署方案
 
-**正式站点**：`https://awakening.mangofolio.com`（Vercel + 自定义域名，仓库 `main` 分支推送后自动部署）。
-根目录下的 `vercel.json` 已配置好构建命令与产物目录（`app/dist`），无需额外设置。
-
-### 方案 1: Vercel（正式 / 推荐）
-推送到 `main` 分支即自动部署。手动部署：
-```bash
-npm i -g vercel
-cd app
-vercel --prod
-```
-
-### 方案 2: GitHub Pages（备用）
-`.github/workflows/deploy.yml` 会在推送到 `main` 时自动构建并发布到 GitHub Pages。
-访问地址为 `https://<用户名>.github.io/women-awakening-museum/`。
+**正式站点**：`https://awakening.mangofolio.com`（当前由 GitHub Pages 提供服务，自定义域名已解析到 GitHub Pages，线上响应头为 `Server: GitHub.com`）。
+推送到 `main` 分支后，`.github/workflows/deploy.yml` 会自动构建 `app/dist` 并发布，正式域名与 `https://<用户名>.github.io/women-awakening-museum/` 同步生效。
 > 提示：Vite 的 `base` 为 `./`，图片路径统一经 `getImageUrl()` 解析，因此在根域名与子路径下均可正常加载。
 
-### 方案 3: 任意静态托管
-将 `app/dist/` 目录上传到 Netlify、Cloudflare Pages、Surge.sh 或自建 Nginx/Apache 均可。
+### 方案 1: GitHub Pages（正式 / 当前线上）
+推送到 `main` 分支即自动部署，无需手动操作。工作流：`Deploy to GitHub Pages (备用)`（历史命名，现为正式发布通道）。
+
+### 方案 2: 任意静态托管
+将 `app/dist/` 目录上传到 Netlify、Cloudflare Pages、Vercel、Surge.sh 或自建 Nginx/Apache 均可。
+根目录 `vercel.json` 保留了 Vercel 构建命令与产物目录（`app/dist`）配置，属于历史/备用配置，当前线上并未由 Vercel 服务。
 
 ---
 

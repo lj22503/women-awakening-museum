@@ -16,4 +16,11 @@
 - 内容按本站事实写：公益免费、无账号与收款、localStorage 两项键名（`daily-checkin`、`mbtiType`）、当前 GitHub Pages 托管、Vercel Analytics 仅按域名条件预留且线上未生效；MIT 开源与 GitHub 仓库链接。
 - `npm run build` 与本地预览 5 路径全 200；neat-freak 落地版报告已写；本地 commit `77ca9c7`。
 - 2026-12-30 用户确认部署并裁定「`contact` 不统一」「平台以线上为准」：`77ca9c7` 已 push origin main，GitHub Pages 工作流 `52669790600` success；线上 `/terms/`、`/privacy/`、`/robots.txt`、`/sitemap.xml` 均 200，两页命中运营者、邮箱与本地存储键名；同一规则模块复查 **14→29 分、2/14→4/14，`fixed=[legal, crawl]`、`added=[]`**，P0 清零。终态 neat-freak 见 `.neat-freak/reports/women-awakening-museum-2026-12-30-legal-final.md`。
-- 按裁定保留的现状：页脚 `lj22503@gmail.com` 不与法律页 `lj22503@qq.com` 统一；托管以线上 GitHub Pages 为准，README 的 Vercel 部署说明未代改。
+- 先前裁定保留的现状已由 2026-12-30 后续新裁定更新：见下一节 `contact` 与 README 校准。
+
+## 2026-12-30 · 下一项 P1 `contact`（邮箱统一 + README 口径校准）
+
+- 用户新裁定：邮箱统一为 `lj22503@qq.com`；README 按线上 GitHub Pages 更新；push；之后继续本项目 P1/P2。
+- `Footer.tsx` 的 `mailto` 与显示文字由 `lj22503@gmail.com` 改为 `lj22503@qq.com`；新增独立静态 `app/public/contact/index.html`（沿用法律页深色 + 香槟金风格，写明运营者燃冰、邮箱、微信 `lj22503`、GitHub 仓库与公益免费口径）；`sitemap.xml` 3→4 URL。
+- README「部署方案」改为以线上 GitHub Pages + 自定义域名为正式通道，Vercel 标为历史/备用配置（与线上 `Server: GitHub.com` 一致）。
+- `npm run build` 通过（1m38s）；`vite preview` 6 路径全 200，联系页命中邮箱、运营者、微信与 canonical；`app/dist/assets` 打包后仅含 `mailto:lj22503@qq.com`。neat-freak 落地版报告见 `.neat-freak/reports/women-awakening-museum-2026-12-30-contact-fix.md`。
