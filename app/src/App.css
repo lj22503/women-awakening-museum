@@ -1760,10 +1760,143 @@ body,
   overflow: hidden;
 }
 
+.archive-card-cta {
+  margin-top: auto;
+  padding-top: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--brass);
+  letter-spacing: 0.04em;
+}
+
 .archive-more-wrap {
   margin-top: 26px;
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
+  gap: 12px;
+}
+
+/* Curated Archive Pioneer Detail Modal */
+.archive-modal-card {
+  width: min(560px, 100%);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--brass);
+  border-radius: 6px;
+  padding: 26px 26px 24px;
+}
+
+.archive-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.archive-modal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.archive-modal-temp {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border: 1px solid var(--brass);
+  color: var(--brass);
+  background: var(--brass-soft);
+}
+
+.archive-modal-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.archive-modal-subtitle {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.archive-modal-close {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: #fff;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.archive-modal-close:hover {
+  border-color: var(--vermilion);
+  color: var(--vermilion);
+}
+
+.archive-modal-meta {
+  margin-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.archive-modal-body {
+  margin: 16px 0 0;
+  font-size: 14.5px;
+  line-height: 1.72;
+  color: var(--ink);
+}
+
+.archive-modal-works {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: var(--stone);
+  border-left: 3px solid var(--brass);
+}
+
+.archive-modal-works-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--brass);
+  margin-bottom: 4px;
+}
+
+.archive-modal-works-text {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ink);
+}
+
+.archive-modal-actions {
+  margin-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.portrait-fallback-mono.is-light-mono {
+  color: rgba(35, 32, 29, 0.56);
 }
 
 .hero-eyebrow {
@@ -2882,6 +3015,7 @@ body,
   margin-bottom: 14px;
 }
 
+
 /* ===== Dark-Backed Ticket Image Preview Modal (WeChat / Mobile Long-Press Gold Standard) ===== */
 .ticket-modal-backdrop {
   position: fixed;
@@ -3265,6 +3399,18 @@ body,
   .archive-search {
     max-width: 100%;
     width: 100%;
+  }
+  .archive-modal-card {
+    padding: 20px 18px 18px;
+  }
+  .archive-modal-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .archive-modal-actions .btn-crimson,
+  .archive-modal-actions .btn-outline {
+    width: 100%;
+    min-height: 44px;
   }
   .cinema-portrait-frame {
     height: min(56vh, 460px);
