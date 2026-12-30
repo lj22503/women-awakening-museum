@@ -1,0 +1,434 @@
+/* ===== Infinite Horizontal Cinema-Poster Gallery Corridor ===== */
+.igc-section {
+  position: relative;
+  width: 100%;
+  padding: 28px 0 32px;
+  color: var(--ink, #1f1d1a);
+  background: transparent;
+}
+
+.igc-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-bottom: 20px;
+}
+
+.igc-title-block {
+  min-width: 220px;
+}
+
+.igc-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brass, #9c7a3c);
+  margin-bottom: 6px;
+}
+
+.igc-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--serif, 'Noto Serif SC', Georgia, serif);
+  font-size: clamp(22px, 2.8vw, 28px);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink, #1f1d1a);
+}
+
+.igc-count {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brass, #9c7a3c);
+  background: var(--brass-soft, rgba(156, 122, 60, 0.1));
+  border: 1px solid rgba(156, 122, 60, 0.28);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.igc-subtitle {
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-muted, #6a645d);
+}
+
+.igc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.igc-filters {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.igc-filter-btn {
+  appearance: none;
+  border: 1px solid var(--line-strong, rgba(31, 29, 26, 0.2));
+  background: var(--paper, #f8f5ee);
+  color: var(--ink-soft, #4b453e);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.igc-filter-btn:hover {
+  border-color: var(--brass, #9c7a3c);
+  color: var(--ink, #1f1d1a);
+}
+
+.igc-filter-btn.is-active {
+  background: var(--ink, #1f1d1a);
+  border-color: var(--ink, #1f1d1a);
+  color: var(--paper, #f8f5ee);
+}
+
+.igc-transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.igc-icon-btn,
+.igc-drift-btn {
+  appearance: none;
+  border: 1px solid var(--line-strong, rgba(31, 29, 26, 0.2));
+  background: #ffffff;
+  color: var(--ink, #1f1d1a);
+  font-size: 12.5px;
+  font-weight: 600;
+  height: 32px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.igc-icon-btn {
+  width: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 14px;
+}
+
+.igc-drift-btn {
+  padding: 0 13px;
+  letter-spacing: 0.05em;
+}
+
+.igc-icon-btn:hover,
+.igc-drift-btn:hover:not(:disabled) {
+  border-color: var(--brass, #9c7a3c);
+  background: var(--brass-soft, rgba(156, 122, 60, 0.1));
+}
+
+.igc-drift-btn.is-active {
+  border-color: var(--brass, #9c7a3c);
+  color: var(--brass, #9c7a3c);
+  background: var(--brass-soft, rgba(156, 122, 60, 0.09));
+}
+
+.igc-drift-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Corridor viewport with soft side fades */
+.igc-viewport-wrap {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.igc-edge-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 36px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.igc-edge-left {
+  left: 0;
+  background: linear-gradient(to right, var(--paper, #f8f5ee), rgba(248, 245, 238, 0));
+}
+
+.igc-edge-right {
+  right: 0;
+  background: linear-gradient(to left, var(--paper, #f8f5ee), rgba(248, 245, 238, 0));
+}
+
+.igc-viewport {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  cursor: grab;
+  padding: 6px 4px 12px;
+  user-select: none;
+}
+
+.igc-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.igc-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.igc-track {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 18px;
+  width: max-content;
+  padding-inline: 8px;
+}
+
+/* Individual Cinema-Poster Card */
+.igc-card {
+  appearance: none;
+  text-align: left;
+  width: 212px;
+  flex: 0 0 212px;
+  background: #ffffff;
+  border: 1px solid var(--line, rgba(31, 29, 26, 0.12));
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease,
+    box-shadow 0.24s ease;
+}
+
+.igc-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--brass, #9c7a3c);
+  box-shadow: 0 14px 30px rgba(31, 29, 26, 0.12);
+}
+
+.igc-card:focus-visible {
+  outline: 2px solid var(--brass, #9c7a3c);
+  outline-offset: 2px;
+}
+
+.igc-poster {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #1f1d1a;
+}
+
+/* Museum color fields matching App.css temperament palette */
+.igc-cf-cobalt {
+  background: linear-gradient(155deg, #1d42c4 0%, #142a7a 100%);
+}
+.igc-cf-plum {
+  background: linear-gradient(155deg, #6b335c 0%, #3d1c35 100%);
+}
+.igc-cf-emerald {
+  background: linear-gradient(155deg, #1e5b49 0%, #11352b 100%);
+}
+.igc-cf-amber {
+  background: linear-gradient(155deg, #b87c2a 0%, #7d5017 100%);
+}
+.igc-cf-slate {
+  background: linear-gradient(155deg, #434954 0%, #242830 100%);
+}
+.igc-cf-charcoal {
+  background: linear-gradient(155deg, #2d2a26 0%, #181614 100%);
+}
+
+.igc-monogram {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: rgba(248, 245, 238, 0.88);
+  transition: opacity 0.36s ease;
+}
+
+.igc-monogram.is-hidden {
+  opacity: 0;
+}
+
+.igc-monogram.is-loading {
+  animation: igcPulse 1.8s ease-in-out infinite;
+}
+
+.igc-monogram-char {
+  font-family: var(--serif, 'Noto Serif SC', Georgia, serif);
+  font-size: 62px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: 0.92;
+}
+
+.igc-monogram-code {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  opacity: 0.72;
+}
+
+.igc-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  filter: grayscale(100%) contrast(1.06);
+  opacity: 0;
+  transition: opacity 0.48s ease, transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+}
+
+.igc-portrait.is-loaded {
+  opacity: 1;
+}
+
+.igc-card:hover .igc-portrait {
+  transform: scale(1.04);
+  filter: grayscale(72%) contrast(1.08);
+}
+
+.igc-poster-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 36%;
+  background: linear-gradient(to top, rgba(16, 14, 12, 0.48), transparent);
+  pointer-events: none;
+}
+
+.igc-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(16, 14, 12, 0.7);
+  color: #f5f1e8;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(4px);
+}
+
+.igc-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 13px 13px;
+  flex: 1;
+}
+
+.igc-name {
+  font-family: var(--serif, 'Noto Serif SC', Georgia, serif);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink, #1f1d1a);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.igc-subname {
+  font-size: 11px;
+  color: var(--ink-muted, #6a645d);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.igc-field {
+  margin-top: 2px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-soft, #4b453e);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.8em;
+}
+
+.igc-cta {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--brass, #9c7a3c);
+  letter-spacing: 0.04em;
+}
+
+.igc-empty {
+  padding: 36px 16px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--ink-muted, #6a645d);
+  border: 1px dashed var(--line-strong, rgba(31, 29, 26, 0.2));
+  border-radius: 8px;
+}
+
+@keyframes igcPulse {
+  0%, 100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .igc-monogram.is-loading {
+    animation: none;
+  }
+  .igc-card,
+  .igc-portrait {
+    transition: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .igc-section {
+    padding: 20px 0 24px;
+  }
+  .igc-edge-fade {
+    width: 18px;
+  }
+  .igc-track {
+    gap: 12px;
+  }
+  .igc-card {
+    width: 168px;
+    flex: 0 0 168px;
+  }
+  .igc-monogram-char {
+    font-size: 48px;
+  }
+}
