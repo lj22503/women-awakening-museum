@@ -1,0 +1,22 @@
+# 她觉醒博物馆（女性觉醒线上博物馆）
+
+> 124 位女性榜样 × 16 种 MBTI 人格 × 5 大核心展厅
+
+本站是一个开放的公益项目，通过 MBTI 人格类型连接女性榜样的思维方法与认知体系，提供人物资料整理、问题雷达、五大展厅与每日觉醒卡片，帮助访客找到适合自己的成长路径。当前免费开放，不设注册、登录、付费订阅与在线收款。
+
+运营者：燃冰
+联系邮箱：lj22503@qq.com
+GitHub 仓库：https://github.com/lj22503/women-awakening-museum
+
+## 主要页面
+
+- [首页](https://awakening.mangofolio.com/)：问题雷达、MBTI 人格画廊、五大核心展厅、今日觉醒卡片与动态数据墙
+- [联系我们](https://awakening.mangofolio.com/contact/)：邮箱、微信与 GitHub 反馈入口
+- [用户协议](https://awakening.mangofolio.com/terms/)：服务范围、免费公益口径、内容使用边界与开源许可
+- [隐私政策](https://awakening.mangofolio.com/privacy/)：本地存储键名、第三方资源与统计脚本说明
+- [robots.txt](https://awakening.mangofolio.com/robots.txt)
+- [sitemap.xml](https://awakening.mangofolio.com/sitemap.xml)
+
+## 内容边界
+
+本站内容属于人物资料整理与成长方法参考，不是心理诊断、医疗、法律、投资等专业意见，也不构成职业、学业或人生结果承诺。MBTI 类型仅供自我探索，不作为招聘、评估或诊断依据。
