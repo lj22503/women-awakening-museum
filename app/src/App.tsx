@@ -33,6 +33,7 @@ import {
   loadFilteredArchivePioneers,
   type ArchivePioneer,
 } from './lib/archiveLoader';
+import InfiniteGalleryCorridor from './components/InfiniteGalleryCorridor';
 import './App.css';
 
 type SceneId = 'hero' | 'wall' | 'salon' | 'gallery' | 'gifts';
@@ -2016,6 +2017,11 @@ export default function App() {
                   );
                 })}
               </div>
+              <InfiniteGalleryCorridor
+                pioneers={fullArchive}
+                lang={lang}
+                onSelectPioneer={(entry) => setSelectedArchiveEntry(entry)}
+              />
 
               {/* Full Browsable Pioneer Archive */}
               <div className="archive-section" id="pioneer-archive">
@@ -3039,8 +3045,21 @@ export default function App() {
                   className={`mbti-picker-btn ${m.code === selectedMbti ? 'is-active' : ''}`}
                   onClick={() => {
                     setSelectedMbti(m.code);
+                    const flagshipIdx = FLAGSHIP_FIGURES.findIndex((f) => f.mbti === m.code);
+                    if (flagshipIdx >= 0) {
+                      setCustomActiveFigure(null);
+                      setPairOffset(flagshipIdx);
+                      setActiveSlot(0);
+                    } else {
+                      const archMatch = fullArchive.find((p) => p.mbti === m.code);
+                      if (archMatch) {
+                        setCustomActiveFigure(archivePioneerToFlagship(archMatch));
+                      }
+                    }
                     setShowMbtiPicker(false);
                   }}
+
+
                 >
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{m.code}</div>
                   <div style={{ fontSize: 11, opacity: 0.8 }}>{lang === 'zh' ? m.archetypeZh : m.archetypeEn}</div>
