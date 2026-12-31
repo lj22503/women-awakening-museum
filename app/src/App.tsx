@@ -3045,8 +3045,15 @@ export default function App() {
                   className={`mbti-picker-btn ${m.code === selectedMbti ? 'is-active' : ''}`}
                   onClick={() => {
                     setSelectedMbti(m.code);
+                    setCustomActiveFigure(null);
+                    const matchIdx = FLAGSHIP_FIGURES.findIndex((f) => f.mbti === m.code);
+                    if (matchIdx >= 0) {
+                      setPairOffset(matchIdx);
+                      setActiveSlot(0);
+                    }
                     setShowMbtiPicker(false);
                   }}
+
                 >
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{m.code}</div>
                   <div style={{ fontSize: 11, opacity: 0.8 }}>{lang === 'zh' ? m.archetypeZh : m.archetypeEn}</div>
