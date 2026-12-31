@@ -3045,14 +3045,20 @@ export default function App() {
                   className={`mbti-picker-btn ${m.code === selectedMbti ? 'is-active' : ''}`}
                   onClick={() => {
                     setSelectedMbti(m.code);
-                    setCustomActiveFigure(null);
-                    const matchIdx = FLAGSHIP_FIGURES.findIndex((f) => f.mbti === m.code);
-                    if (matchIdx >= 0) {
-                      setPairOffset(matchIdx);
+                    const flagshipIdx = FLAGSHIP_FIGURES.findIndex((f) => f.mbti === m.code);
+                    if (flagshipIdx >= 0) {
+                      setCustomActiveFigure(null);
+                      setPairOffset(flagshipIdx);
                       setActiveSlot(0);
+                    } else {
+                      const archMatch = fullArchive.find((p) => p.mbti === m.code);
+                      if (archMatch) {
+                        setCustomActiveFigure(archivePioneerToFlagship(archMatch));
+                      }
                     }
                     setShowMbtiPicker(false);
                   }}
+
 
                 >
                   <div style={{ fontWeight: 700, fontSize: 14 }}>{m.code}</div>
