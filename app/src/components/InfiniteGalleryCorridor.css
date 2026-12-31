@@ -150,7 +150,7 @@
   cursor: not-allowed;
 }
 
-/* Full-width corridor viewport with soft museum-paper side fades */
+/* Full-width corridor viewport using GPU translate3d track (zero scrollLeft truncation!) */
 .igc-viewport-wrap {
   position: relative;
   width: 100%;
@@ -163,7 +163,7 @@
   bottom: 0;
   width: 52px;
   pointer-events: none;
-  z-index: 4;
+  z-index: 6;
 }
 
 .igc-edge-left {
@@ -178,17 +178,11 @@
 
 .igc-viewport {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  overflow: hidden;
+  touch-action: pan-y;
   cursor: grab;
-  padding: 12px 6px 20px;
+  padding: 12px 0 20px;
   user-select: none;
-}
-
-.igc-viewport::-webkit-scrollbar {
-  display: none;
 }
 
 .igc-viewport.is-dragging {
@@ -198,18 +192,22 @@
 .igc-track {
   display: flex;
   flex-direction: row;
+  flex-wrap: nowrap;
   align-items: stretch;
   gap: 26px;
   width: max-content;
   padding-inline: 12px;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
-/* Tall Full-Bleed Cinema-Poster Item (no boxy white card chrome) */
+/* Tall Full-Bleed Cinema-Poster Item */
 .igc-card {
   appearance: none;
   text-align: left;
   width: 236px;
   flex: 0 0 236px;
+  flex-shrink: 0;
   background: transparent;
   border: 0;
   padding: 0;
@@ -265,7 +263,7 @@
   background: linear-gradient(160deg, #2d2925 0%, #141210 100%);
 }
 
-/* Subtle architectural index & watermark behind the grayscale portrait */
+/* Architectural index & watermark behind the grayscale portrait */
 .igc-poster-index {
   position: absolute;
   top: 12px;
@@ -302,7 +300,7 @@
     110deg,
     rgba(248, 245, 238, 0) 24%,
     rgba(248, 245, 238, 0.14) 44%,
-    rgba(235, 210, 160, 0.2) 50%,
+    rgba(235, 210, 160, 0.22) 50%,
     rgba(248, 245, 238, 0.12) 56%,
     rgba(248, 245, 238, 0) 76%
   );
@@ -343,11 +341,12 @@
   line-height: 1;
 }
 
-/* Smooth fade-in + subtle scale settle strictly on image onLoad */
-.igc-portrait {
+/* Smooth fade-in + subtle scale settle strictly on image load */
+.igc-poster img.igc-portrait {
   position: absolute;
   inset: 0;
   z-index: 3;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -361,12 +360,12 @@
   will-change: opacity, transform;
 }
 
-.igc-portrait.is-loaded {
+.igc-poster img.igc-portrait.is-loaded {
   opacity: 1;
   transform: scale(1);
 }
 
-.igc-card:hover .igc-portrait.is-loaded {
+.igc-card:hover .igc-poster img.igc-portrait.is-loaded {
   transform: scale(1.03);
   filter: grayscale(68%) contrast(1.08);
 }
@@ -476,12 +475,12 @@
   }
   .igc-card,
   .igc-poster,
-  .igc-portrait,
+  .igc-poster img.igc-portrait,
   .igc-monogram,
   .igc-meta-arrow {
     transition: none;
   }
-  .igc-portrait {
+  .igc-poster img.igc-portrait {
     transform: none;
   }
 }

@@ -3,7 +3,7 @@ import {
   useMemo,
   useRef,
   useState,
-  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
 import type { ArchivePioneer } from '../lib/archiveLoader';
@@ -27,7 +27,7 @@ export interface InfiniteGalleryCorridorProps {
   titleEn?: string;
   subtitleZh?: string;
   subtitleEn?: string;
-  /** Gentle drift velocity in px/second (default: 22). Respects prefers-reduced-motion. */
+  /** Smooth drift velocity in px/second (default: 32). Respects prefers-reduced-motion. */
   speedPxPerSec?: number;
   className?: string;
 }
@@ -84,13 +84,23 @@ function CorridorCard({
   onDragGuardCheck,
 }: CorridorCardProps) {
   const { url, loading } = useAutoPortrait(entry.name, entry.nameEn, entry.portraitUrl);
-  const [imgLoaded, setImgLoaded] = useState(false);
-  const [imgFailed, setImgFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loadedUrl, setLoadedUrl] = useState('');
+  const [failedUrl, setFailedUrl] = useState('');
 
+  // Catch already-cached / synchronous local images whose `load` event fires before React attaches listeners
   useEffect(() => {
-    setImgLoaded(false);
-    setImgFailed(false);
+    if (!url) return;
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) {
+      setLoadedUrl(url);
+    }
   }, [url]);
+
+  const imgLoaded = Boolean(url) && loadedUrl === url;
+  const imgFailed = Boolean(url) && failedUrl === url;
+  const showImage = Boolean(url) && !imgFailed;
+  const isResolvingVisual = loading || (showImage && !imgLoaded);
 
   const colorKey = entry.color || TEMP_COLOR_MAP[entry.temperament] || 'slate';
   const monogram =
@@ -107,8 +117,6 @@ function CorridorCard({
       : entry.name !== entry.nameEn
       ? entry.name
       : entry.era || '';
-  const showImage = Boolean(url) && !imgFailed;
-  const isResolvingVisual = loading || (showImage && !imgLoaded);
 
   return (
     <button
@@ -121,7 +129,6 @@ function CorridorCard({
       aria-label={`${displayName} · ${entry.mbti}`}
     >
       <div className={`igc-poster igc-cf-${colorKey}`}>
-        {/* Subtle full-bleed background index + oversized MBTI watermark behind portrait */}
         <span className="igc-poster-index" aria-hidden="true">
           NO.{formatPlate(plateNumber)}
         </span>
@@ -129,10 +136,8 @@ function CorridorCard({
           {entry.mbti}
         </span>
 
-        {/* Gentle warm shimmer skeleton while portrait resolves or decodes */}
         {isResolvingVisual && <div className="igc-shimmer" aria-hidden="true" />}
 
-        {/* Color-field monogram stays gracefully visible until portrait finishes fading in */}
         <div
           className={`igc-monogram ${showImage && imgLoaded ? 'is-hidden' : ''}`}
           aria-hidden="true"
@@ -142,14 +147,16 @@ function CorridorCard({
 
         {showImage && (
           <img
+            ref={imgRef}
+            key={url}
             src={url}
             alt={displayName}
             className={`igc-portrait ${imgLoaded ? 'is-loaded' : ''}`}
-            loading="lazy"
             decoding="async"
+            draggable={false}
             referrerPolicy="no-referrer"
-            onLoad={() => setImgLoaded(true)}
-            onError={() => setImgFailed(true)}
+            onLoad={() => setLoadedUrl(url)}
+            onError={() => setFailedUrl(url)}
           />
         )}
 
@@ -157,7 +164,6 @@ function CorridorCard({
         <span className="igc-badge">{entry.mbti}</span>
       </div>
 
-      {/* Ultra-clean minimal typography directly on museum paper */}
       <div className="igc-meta">
         <div className="igc-meta-top">
           <div className="igc-name">{displayName}</div>
@@ -179,8 +185,8 @@ function CorridorCard({
 
 /**
  * Refined cinema-poster infinite horizontal gallery corridor.
- * Tall full-bleed color-field posters, warm shimmer loading skeleton,
- * smooth opacity + scale-settle portrait fade-in, and minimal museum typography.
+ * Uses GPU-accelerated sub-pixel `translate3d` driven by a float accumulator
+ * (never truncated to integer `scrollLeft`), so drift is silky smooth on every browser.
  */
 export default function InfiniteGalleryCorridor({
   pioneers,
@@ -191,7 +197,7 @@ export default function InfiniteGalleryCorridor({
   titleEn = 'Infinite Pioneer Corridor',
   subtitleZh = '拖拽、触控滑行或点击漫游 · 肖像由本地馆藏与维基百科无缝淡入',
   subtitleEn = 'Drag, swipe or auto-drift · Seamless fade-in from local archive & Wikipedia',
-  speedPxPerSec = 22,
+  speedPxPerSec = 32,
   className = '',
 }: InfiniteGalleryCorridorProps) {
   const [filter, setFilter] = useState<CorridorTemperamentFilter>(initialFilter);
@@ -200,13 +206,18 @@ export default function InfiniteGalleryCorridor({
   const [isDragging, setIsDragging] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const offsetRef = useRef(0);
+  const halfWidthRef = useRef(0);
+  const stepTargetRef = useRef<number | null>(null);
+
   const dragStateRef = useRef<{
     active: boolean;
+    pointerId: number | null;
     startX: number;
-    startScrollLeft: number;
+    startOffset: number;
     moved: boolean;
-  }>({ active: false, startX: 0, startScrollLeft: 0, moved: false });
+  }>({ active: false, pointerId: null, startX: 0, startOffset: 0, moved: false });
   const dragSuppressClickRef = useRef(false);
 
   useEffect(() => {
@@ -229,95 +240,130 @@ export default function InfiniteGalleryCorridor({
     [filtered, shouldLoop]
   );
 
+  function wrapOffset(val: number): number {
+    const half = halfWidthRef.current;
+    if (!shouldLoop || half <= 0) return Math.max(0, val);
+    let next = val % half;
+    if (next < 0) next += half;
+    return next;
+  }
+
+  function applyTransform(val: number): void {
+    const track = trackRef.current;
+    if (!track) return;
+    const wrapped = wrapOffset(val);
+    offsetRef.current = wrapped;
+    track.style.transform = `translate3d(${-wrapped}px, 0, 0)`;
+  }
+
+  // Re-measure half track width when list changes or window resizes
   useEffect(() => {
-    const vp = viewportRef.current;
-    if (!vp) return;
-    vp.scrollLeft = 0;
+    const measure = () => {
+      const track = trackRef.current;
+      if (!track) return;
+      halfWidthRef.current = shouldLoop ? track.scrollWidth / 2 : 0;
+      applyTransform(offsetRef.current);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
   }, [filter, shouldLoop, filtered.length]);
 
+  // Reset to start cleanly when switching temperament filters
   useEffect(() => {
-    if (!shouldLoop || !isDrifting || isPausedByHover || isDragging || prefersReducedMotion) {
-      return;
+    offsetRef.current = 0;
+    stepTargetRef.current = null;
+    if (trackRef.current) {
+      trackRef.current.style.transform = 'translate3d(0px, 0, 0)';
     }
-    const vp = viewportRef.current;
-    if (!vp) return;
+  }, [filter]);
 
+  // Unified silky 60fps rAF loop for sub-pixel auto-drift & button step easing
+  useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
 
-    const step = (now: number) => {
+    const tick = (now: number) => {
       const dt = Math.min(64, now - lastTs) / 1000;
       lastTs = now;
-      const half = vp.scrollWidth / 2;
 
-      if (half > 0) {
-        vp.scrollLeft += speedPxPerSec * dt;
-        if (vp.scrollLeft >= half) {
-          vp.scrollLeft -= half;
+      const track = trackRef.current;
+      if (track && shouldLoop) {
+        const measuredHalf = track.scrollWidth / 2;
+        if (measuredHalf > 0) {
+          halfWidthRef.current = measuredHalf;
         }
       }
-      rafId = window.requestAnimationFrame(step);
+
+      if (stepTargetRef.current !== null && !dragStateRef.current.active) {
+        const delta = stepTargetRef.current - offsetRef.current;
+        if (Math.abs(delta) < 0.8) {
+          applyTransform(stepTargetRef.current);
+          stepTargetRef.current = null;
+        } else {
+          const eased = offsetRef.current + delta * Math.min(1, dt * 8.5);
+          offsetRef.current = eased;
+          if (track) {
+            track.style.transform = `translate3d(${-wrapOffset(eased)}px, 0, 0)`;
+          }
+        }
+      } else if (
+        shouldLoop &&
+        isDrifting &&
+        !isPausedByHover &&
+        !isDragging &&
+        !prefersReducedMotion &&
+        halfWidthRef.current > 0
+      ) {
+        applyTransform(offsetRef.current + speedPxPerSec * dt);
+      }
+
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = window.requestAnimationFrame(step);
+    rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
   }, [shouldLoop, isDrifting, isPausedByHover, isDragging, prefersReducedMotion, speedPxPerSec]);
 
-  function normalizeLoopPosition(vp: HTMLDivElement): void {
-    if (!shouldLoop) return;
-    const half = vp.scrollWidth / 2;
-    if (half <= 0) return;
-    if (vp.scrollLeft >= half) {
-      vp.scrollLeft -= half;
-    } else if (vp.scrollLeft < 0) {
-      vp.scrollLeft += half;
-    }
-  }
-
   function handleStep(direction: -1 | 1): void {
-    const vp = viewportRef.current;
-    if (!vp) return;
-    const cardStep = Math.max(260, Math.round(vp.clientWidth * 0.64));
-    vp.scrollBy({ left: direction * cardStep, behavior: 'smooth' });
-    window.setTimeout(() => normalizeLoopPosition(vp), 420);
+    const stepDistance = 524; // ~2 tall cinema posters + gap
+    stepTargetRef.current = (stepTargetRef.current ?? offsetRef.current) + direction * stepDistance;
   }
 
   function handleWheel(e: ReactWheelEvent<HTMLDivElement>): void {
-    const vp = viewportRef.current;
-    if (!vp) return;
+    if (!shouldLoop && !trackRef.current) return;
+    stepTargetRef.current = null;
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-      normalizeLoopPosition(vp);
+      applyTransform(offsetRef.current + e.deltaX);
       return;
     }
     if (e.shiftKey || Math.abs(e.deltaY) > 0) {
-      vp.scrollLeft += e.deltaY * 0.9;
-      normalizeLoopPosition(vp);
+      applyTransform(offsetRef.current + e.deltaY * 0.9);
       e.preventDefault();
     }
   }
 
-  function handleMouseDown(e: ReactMouseEvent<HTMLDivElement>): void {
-    const vp = viewportRef.current;
-    if (!vp || e.button !== 0) return;
+  function handlePointerDown(e: ReactPointerEvent<HTMLDivElement>): void {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    stepTargetRef.current = null;
     dragStateRef.current = {
       active: true,
+      pointerId: e.pointerId,
       startX: e.clientX,
-      startScrollLeft: vp.scrollLeft,
+      startOffset: offsetRef.current,
       moved: false,
     };
     setIsDragging(true);
   }
 
-  function handleMouseMove(e: ReactMouseEvent<HTMLDivElement>): void {
-    const vp = viewportRef.current;
+  function handlePointerMove(e: ReactPointerEvent<HTMLDivElement>): void {
     const drag = dragStateRef.current;
-    if (!vp || !drag.active) return;
+    if (!drag.active || drag.pointerId !== e.pointerId) return;
     const dx = e.clientX - drag.startX;
     if (Math.abs(dx) > 6) {
       drag.moved = true;
     }
-    vp.scrollLeft = drag.startScrollLeft - dx;
-    normalizeLoopPosition(vp);
+    applyTransform(drag.startOffset - dx);
   }
 
   function endDrag(): void {
@@ -327,9 +373,10 @@ export default function InfiniteGalleryCorridor({
       dragSuppressClickRef.current = true;
       window.setTimeout(() => {
         dragSuppressClickRef.current = false;
-      }, 90);
+      }, 100);
     }
     drag.active = false;
+    drag.pointerId = null;
     drag.moved = false;
     setIsDragging(false);
   }
@@ -429,21 +476,19 @@ export default function InfiniteGalleryCorridor({
           }}
           onFocus={() => setIsPausedByHover(true)}
           onBlur={() => setIsPausedByHover(false)}
-          onTouchStart={() => setIsPausedByHover(true)}
-          onTouchEnd={() => setIsPausedByHover(false)}
         >
           <div className="igc-edge-fade igc-edge-left" aria-hidden="true" />
           <div className="igc-edge-fade igc-edge-right" aria-hidden="true" />
 
           <div
-            ref={viewportRef}
             className={`igc-viewport ${isDragging ? 'is-dragging' : ''}`}
             onWheel={handleWheel}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={endDrag}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
           >
-            <div className="igc-track">
+            <div ref={trackRef} className="igc-track">
               {renderedEntries.map((entry, idx) => (
                 <CorridorCard
                   key={`${entry.id}-${idx}`}

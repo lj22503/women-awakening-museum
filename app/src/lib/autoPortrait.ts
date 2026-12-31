@@ -20,7 +20,6 @@ type CacheStore = Record<string, CacheEntry>;
 
 /**
  * All 54 verified local portrait assets currently shipped in `app/public/images/`.
- * Keeping this manifest here guarantees offline-first instant rendering without repo bloat.
  */
 export const LOCAL_PORTRAIT_FILES = [
   'adele.jpg',
@@ -79,9 +78,12 @@ export const LOCAL_PORTRAIT_FILES = [
   'zhanglixing.jpg',
 ] as const;
 
+function stripParenthetical(raw: string): string {
+  return raw.replace(/\([^)]*\)/g, '').replace(/（[^）]*）/g, '').trim();
+}
+
 function normalizeKey(raw: string): string {
-  return raw
-    .trim()
+  return stripParenthetical(raw)
     .toLowerCase()
     .replace(/[\s·•.\-_'’"“”()（）,，/]+/g, '');
 }
@@ -131,12 +133,12 @@ const LOCAL_PORTRAIT_RAW_ENTRIES: Array<[string, string[]]> = [
   ['roxanegay.jpg', ['roxanegay', '罗克珊盖伊']],
   ['sallyrooney.jpg', ['sallyrooney', '萨莉鲁尼']],
   ['sheryl-sandberg.jpg', ['sherylsandberg', '谢丽尔桑德伯格']],
-  ['simone-de-beauvoir.jpg', ['simonedebeauvoir', 'beauvoir', '西蒙娜德波伏娃', '波伏娃']],
+  ['simone-de-beauvoir.jpg', ['simonedebeauvoir', 'beauvoir', '西蒙娜德波伏娃', '西蒙娜波伏娃', '波伏娃']],
   ['sonia-sotomayor.jpg', ['soniasotomayor', '索尼娅索托马约尔']],
   ['tarawestover.jpg', ['tarawestover', '塔拉韦斯特弗']],
   ['ueno.jpg', ['ueno', 'chizukoueno', 'uenochizuko', '上野千鹤子']],
   ['ursula-leguin.jpg', ['ursulakleguin', 'ursulaleguin', '厄休拉勒古恩', '厄休拉k勒古恩', '勒古恩']],
-  ['virginia-woolf.webp', ['virginiawoolf', '弗吉尼亚伍尔夫', '伍尔夫']],
+  ['virginia-woolf.webp', ['virginiawoolf', '弗吉尼亚伍尔夫', '弗吉尼亚伍尔芙', '伍尔夫', '伍尔芙']],
   ['wangxiao.jpg', ['wangxiao', '王潇']],
   ['yuxiuhua.jpg', ['yuxiuhua', '余秀华']],
   ['zhangguimei.jpg', ['zhangguimei', '张桂梅']],
@@ -169,6 +171,14 @@ export function getLocalPortraitUrl(nameZh: string, nameEn?: string): string {
     if (!key) continue;
     if (LOCAL_PORTRAIT_MAP[key]) {
       return LOCAL_PORTRAIT_MAP[key];
+    }
+    // Also check if an embedded English or Chinese name inside parentheses matches
+    const innerMatch = raw.match(/[（(]([^）)]+)[）)]/);
+    if (innerMatch && innerMatch[1]) {
+      const innerKey = normalizeKey(innerMatch[1]);
+      if (innerKey && LOCAL_PORTRAIT_MAP[innerKey]) {
+        return LOCAL_PORTRAIT_MAP[innerKey];
+      }
     }
   }
   return '';
@@ -281,7 +291,7 @@ interface WikiSummaryPayload {
 }
 
 async function fetchWikiSummaryImage(lang: 'en' | 'zh', title: string): Promise<string> {
-  const cleanTitle = title.trim().replace(/\s+/g, '_');
+  const cleanTitle = stripParenthetical(title).replace(/\s+/g, '_');
   if (!cleanTitle) return '';
 
   const endpoint = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTitle)}`;
@@ -291,13 +301,14 @@ async function fetchWikiSummaryImage(lang: 'en' | 'zh', title: string): Promise<
   try {
     const res = await fetch(endpoint, {
       method: 'GET',
+      mode: 'cors',
       signal: controller.signal,
       headers: { Accept: 'application/json' },
     });
     if (!res.ok) return '';
     const data = (await res.json()) as WikiSummaryPayload;
     if (data.type === 'disambiguation') return '';
-    return data.originalimage?.source || data.thumbnail?.source || '';
+    return data.thumbnail?.source || data.originalimage?.source || '';
   } catch {
     return '';
   } finally {
@@ -311,8 +322,7 @@ async function fetchWikiSummaryImage(lang: 'en' | 'zh', title: string): Promise<
  *  2. Local offline match in `LOCAL_PORTRAIT_MAP` (54 bundled images)
  *  3. Cached result from in-memory + `localStorage` (`wam_auto_portrait_v1`, 7-day TTL)
  *  4. Wikipedia REST Summary API (`en` first, fallback `zh`), queued with max 4 concurrent fetches
- *
- * Returns `""` on miss (cached for 7 days so we never hammer Wikipedia).
+ *     (prefers fast `thumbnail.source` over multi-MB raw originals so cards fade in briskly)
  */
 export async function resolveAutoPortrait(
   nameZh: string,
@@ -342,7 +352,6 @@ export async function resolveAutoPortrait(
     if (!found && nameZh && nameZh.trim()) {
       found = await fetchWikiSummaryImage('zh', nameZh);
     }
-    // Cache both hits and misses ("") so zero duplicate lookups occur
     writeCachedPortrait(cacheKey, found);
     return found;
   }).finally(() => {
