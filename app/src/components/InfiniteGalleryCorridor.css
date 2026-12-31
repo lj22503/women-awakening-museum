@@ -1,8 +1,26 @@
+/* ===== Promote InfiniteGalleryCorridor Immediately Above the Fold in Scene 04 ===== */
+.exhibition-wall-inner .cinema-wall-grid,
+.exhibition-wall-inner .exhibition-wall-head .gallery-filter-strip {
+  display: none !important;
+}
+
+.exhibition-wall-inner .igc-section {
+  margin-top: 18px;
+  padding-top: 8px;
+}
+
+/* Keep the top museum navigation bar crisply pinned to the viewport top */
+.museum-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+}
+
 /* ===== Refined Cinema-Poster Infinite Horizontal Gallery Corridor ===== */
 .igc-section {
   position: relative;
   width: 100%;
-  padding: 44px 0 52px;
+  padding: 28px 0 48px;
   color: var(--ink, #1f1d1a);
   background: transparent;
 }
@@ -13,7 +31,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 18px 28px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 
 .igc-title-block {
@@ -487,10 +505,10 @@
 
 @media (max-width: 640px) {
   .igc-section {
-    padding: 30px 0 36px;
+    padding: 20px 0 32px;
   }
   .igc-header {
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
   .igc-edge-fade {
     width: 22px;
