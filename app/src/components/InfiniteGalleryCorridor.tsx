@@ -27,7 +27,7 @@ export interface InfiniteGalleryCorridorProps {
   titleEn?: string;
   subtitleZh?: string;
   subtitleEn?: string;
-  /** Gentle drift velocity in px/second (default: 26). Respects prefers-reduced-motion. */
+  /** Gentle drift velocity in px/second (default: 22). Respects prefers-reduced-motion. */
   speedPxPerSec?: number;
   className?: string;
 }
@@ -66,12 +66,23 @@ const TEMP_LABEL_EN: Record<ArchivePioneer['temperament'], string> = {
 
 interface CorridorCardProps {
   entry: CorridorPioneer;
+  plateNumber: number;
   lang: 'zh' | 'en';
   onSelect: (entry: ArchivePioneer) => void;
   onDragGuardCheck: () => boolean;
 }
 
-function CorridorCard({ entry, lang, onSelect, onDragGuardCheck }: CorridorCardProps) {
+function formatPlate(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function CorridorCard({
+  entry,
+  plateNumber,
+  lang,
+  onSelect,
+  onDragGuardCheck,
+}: CorridorCardProps) {
   const { url, loading } = useAutoPortrait(entry.name, entry.nameEn, entry.portraitUrl);
   const [imgLoaded, setImgLoaded] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
@@ -92,11 +103,12 @@ function CorridorCard({ entry, lang, onSelect, onDragGuardCheck }: CorridorCardP
     lang === 'zh'
       ? entry.nameEn && entry.nameEn !== entry.name
         ? entry.nameEn
-        : ''
+        : entry.era || ''
       : entry.name !== entry.nameEn
       ? entry.name
-      : '';
+      : entry.era || '';
   const showImage = Boolean(url) && !imgFailed;
+  const isResolvingVisual = loading || (showImage && !imgLoaded);
 
   return (
     <button
@@ -109,14 +121,23 @@ function CorridorCard({ entry, lang, onSelect, onDragGuardCheck }: CorridorCardP
       aria-label={`${displayName} · ${entry.mbti}`}
     >
       <div className={`igc-poster igc-cf-${colorKey}`}>
+        {/* Subtle full-bleed background index + oversized MBTI watermark behind portrait */}
+        <span className="igc-poster-index" aria-hidden="true">
+          NO.{formatPlate(plateNumber)}
+        </span>
+        <span className="igc-poster-watermark" aria-hidden="true">
+          {entry.mbti}
+        </span>
+
+        {/* Gentle warm shimmer skeleton while portrait resolves or decodes */}
+        {isResolvingVisual && <div className="igc-shimmer" aria-hidden="true" />}
+
+        {/* Color-field monogram stays gracefully visible until portrait finishes fading in */}
         <div
-          className={`igc-monogram ${showImage && imgLoaded ? 'is-hidden' : ''} ${
-            loading ? 'is-loading' : ''
-          }`}
+          className={`igc-monogram ${showImage && imgLoaded ? 'is-hidden' : ''}`}
           aria-hidden="true"
         >
           <span className="igc-monogram-char">{monogram}</span>
-          <span className="igc-monogram-code">{entry.mbti}</span>
         </div>
 
         {showImage && (
@@ -136,8 +157,14 @@ function CorridorCard({ entry, lang, onSelect, onDragGuardCheck }: CorridorCardP
         <span className="igc-badge">{entry.mbti}</span>
       </div>
 
+      {/* Ultra-clean minimal typography directly on museum paper */}
       <div className="igc-meta">
-        <div className="igc-name">{displayName}</div>
+        <div className="igc-meta-top">
+          <div className="igc-name">{displayName}</div>
+          <span className="igc-meta-arrow" aria-hidden="true">
+            →
+          </span>
+        </div>
         {subName && <div className="igc-subname">{subName}</div>}
         <div className="igc-field">
           {entry.field ||
@@ -145,17 +172,15 @@ function CorridorCard({ entry, lang, onSelect, onDragGuardCheck }: CorridorCardP
               ? TEMP_LABEL_ZH[entry.temperament]
               : TEMP_LABEL_EN[entry.temperament])}
         </div>
-        <span className="igc-cta">
-          {lang === 'zh' ? '进入档案 →' : 'Open profile →'}
-        </span>
       </div>
     </button>
   );
 }
 
 /**
- * Modular cinema-poster infinite horizontal gallery corridor.
- * Designed as a clean drop-in component so `app/src/App.tsx` stays minimal.
+ * Refined cinema-poster infinite horizontal gallery corridor.
+ * Tall full-bleed color-field posters, warm shimmer loading skeleton,
+ * smooth opacity + scale-settle portrait fade-in, and minimal museum typography.
  */
 export default function InfiniteGalleryCorridor({
   pioneers,
@@ -164,9 +189,9 @@ export default function InfiniteGalleryCorridor({
   initialFilter = 'all',
   titleZh = '先驱无限长廊',
   titleEn = 'Infinite Pioneer Corridor',
-  subtitleZh = '支持拖拽、触控滑行、滚轮横移与漫游暂停 · 肖像自动优先加载本地馆藏与维基百科',
-  subtitleEn = 'Drag, swipe, scroll horizontally or toggle auto-drift · Local-first + Wikipedia auto portraits',
-  speedPxPerSec = 26,
+  subtitleZh = '拖拽、触控滑行或点击漫游 · 肖像由本地馆藏与维基百科无缝淡入',
+  subtitleEn = 'Drag, swipe or auto-drift · Seamless fade-in from local archive & Wikipedia',
+  speedPxPerSec = 22,
   className = '',
 }: InfiniteGalleryCorridorProps) {
   const [filter, setFilter] = useState<CorridorTemperamentFilter>(initialFilter);
@@ -176,7 +201,6 @@ export default function InfiniteGalleryCorridor({
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const trackHalfWidthRef = useRef(0);
   const dragStateRef = useRef<{
     active: boolean;
     startX: number;
@@ -199,22 +223,18 @@ export default function InfiniteGalleryCorridor({
     return pioneers.filter((p) => p.temperament === filter);
   }, [pioneers, filter]);
 
-  // Duplicate track for seamless infinite marquee wrap when enough entries exist
   const shouldLoop = filtered.length >= 4;
   const renderedEntries = useMemo(
     () => (shouldLoop ? [...filtered, ...filtered] : filtered),
     [filtered, shouldLoop]
   );
 
-  // Reset scroll offset smoothly on filter change
   useEffect(() => {
     const vp = viewportRef.current;
     if (!vp) return;
     vp.scrollLeft = 0;
-    trackHalfWidthRef.current = shouldLoop ? vp.scrollWidth / 2 : 0;
   }, [filter, shouldLoop, filtered.length]);
 
-  // Seamless rAF auto-drift (respects reduced motion, hover, drag, and user toggle)
   useEffect(() => {
     if (!shouldLoop || !isDrifting || isPausedByHover || isDragging || prefersReducedMotion) {
       return;
@@ -229,7 +249,6 @@ export default function InfiniteGalleryCorridor({
       const dt = Math.min(64, now - lastTs) / 1000;
       lastTs = now;
       const half = vp.scrollWidth / 2;
-      trackHalfWidthRef.current = half;
 
       if (half > 0) {
         vp.scrollLeft += speedPxPerSec * dt;
@@ -258,7 +277,7 @@ export default function InfiniteGalleryCorridor({
   function handleStep(direction: -1 | 1): void {
     const vp = viewportRef.current;
     if (!vp) return;
-    const cardStep = Math.max(240, Math.round(vp.clientWidth * 0.62));
+    const cardStep = Math.max(260, Math.round(vp.clientWidth * 0.64));
     vp.scrollBy({ left: direction * cardStep, behavior: 'smooth' });
     window.setTimeout(() => normalizeLoopPosition(vp), 420);
   }
@@ -266,7 +285,6 @@ export default function InfiniteGalleryCorridor({
   function handleWheel(e: ReactWheelEvent<HTMLDivElement>): void {
     const vp = viewportRef.current;
     if (!vp) return;
-    // Allow natural trackpad horizontal scroll AND map Shift+wheel / vertical wheel inside corridor
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
       normalizeLoopPosition(vp);
       return;
@@ -324,13 +342,11 @@ export default function InfiniteGalleryCorridor({
       <div className="igc-header">
         <div className="igc-title-block">
           <div className="igc-eyebrow">
-            {lang === 'zh' ? 'CINEMA CORRIDOR' : 'INFINITE CORRIDOR'}
+            {lang === 'zh' ? 'EXHIBITION CORRIDOR' : 'INFINITE CORRIDOR'}
           </div>
           <h3 className="igc-title">
             {lang === 'zh' ? titleZh : titleEn}
-            <span className="igc-count">
-              {filtered.length}
-            </span>
+            <span className="igc-count">{filtered.length}</span>
           </h3>
           <p className="igc-subtitle">{lang === 'zh' ? subtitleZh : subtitleEn}</p>
         </div>
@@ -432,6 +448,7 @@ export default function InfiniteGalleryCorridor({
                 <CorridorCard
                   key={`${entry.id}-${idx}`}
                   entry={entry}
+                  plateNumber={(idx % Math.max(1, filtered.length)) + 1}
                   lang={lang}
                   onSelect={onSelectPioneer}
                   onDragGuardCheck={() => dragSuppressClickRef.current}
